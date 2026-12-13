@@ -129,3 +129,52 @@ func test_spray_queries_without_explicit_receivers_and_respects_scope() -> void:
 	spray.receiver_scope = scope
 	spray.emit_dose(0.2)
 	check(is_equal_approx(receiver.saturation, 0.2))
+
+
+func test_narrow_spray_discovers_full_outlet_width() -> void:
+	var world := _world()
+	var receiver := _receiver(world, Vector2(48, 22))
+	var outside := _receiver(world, Vector2(48, 25))
+	var spray := TileFluidSpray2D.new()
+	spray.surface = receiver.surface
+	spray.position = Vector2(0, 16)
+	spray.settings.spread = 1.0
+	spray.settings.obstacle_mask = 0
+	world.add_child(spray)
+	await frames(4)
+	check(spray.emit_dose(0.1))
+	check(is_equal_approx(receiver.saturation, 0.1))
+	check(outside.saturation == 0.0)
+	spray.settings.spread = 0.0
+	spray.rotation = PI / 4
+	receiver.position = spray.to_global(Vector2(2, 7))
+	check(spray.emit_dose(0.1))
+	check(is_equal_approx(receiver.saturation, 0.2))
+
+
+func test_stationary_proxy_wakes_for_late_marker_and_shape() -> void:
+	var world := _world()
+	var receiver := _receiver(world, Vector2(300, 100))
+	var proxy := receiver.get_node("ReceiverQuery") as TileFluidReceiverProxy2D
+	await frames(4)
+	check(not proxy.is_physics_processing())
+	var marker := Marker2D.new()
+	receiver.add_child(marker)
+	receiver.direct_point = marker
+	marker.position = Vector2(-200, 0)
+	await frames(4)
+	var bounds := Rect2(95, 95, 10, 10)
+	check(TileFluidReceiverQuery.in_bounds(world, bounds).has(receiver))
+	receiver.direct_point = null
+	await frames(4)
+	check(not TileFluidReceiverQuery.in_bounds(world, bounds).has(receiver))
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	receiver.add_child(shape)
+	receiver.footprint = shape
+	shape.position = marker.position
+	await frames(4)
+	check(TileFluidReceiverQuery.in_bounds(world, bounds).has(receiver))
+	shape.disabled = true
+	await frames(4)
+	check(not TileFluidReceiverQuery.in_bounds(world, bounds).has(receiver))

@@ -10,16 +10,15 @@ signal water_added(dose: float)
 ## Ground contact toggled independently of direct water eligibility.
 signal contact_changed(enabled: bool)
 
+@export_group("Water")
 ## Explicit supporting surface scopes discovered emission to one room/layer.
 @export var surface: TileFluidSurface2D
-## Optional floor marker; otherwise this Area's origin is the contact point.
-@export var contact_point: Node2D
-## Optional direct-water marker, independent of ground contact and lifted artwork.
-@export var direct_point: Node2D
-## Optional body allowed to be the final obstruction hit when directly spraying this object.
-@export var obstacle_body: CollisionObject2D
 ## Independent drying/absorption; shared settings never store mutable saturation.
 @export var settings: TileFluidWettableSettings = TileFluidWettableSettings.new()
+
+@export_group("Contact")
+## Optional floor marker; otherwise this Area's origin is the contact point.
+@export var contact_point: Node2D
 ## Host adapters disable this while lifting, carrying, or resting above the floor.
 @export var contact_enabled: bool = true:
 	set(value):
@@ -28,14 +27,30 @@ signal contact_changed(enabled: bool)
 			if not value:
 				surface_saturation = 0.0
 			contact_changed.emit(value)
-## Discover the nearest ancestor-scoped surface in this physics world.
-@export var automatic_surface: bool = false
 ## Indexed properties relative to this receiver; all must be truthy for floor contact.
 @export var contact_required_paths: Array[NodePath] = []
 ## Indexed properties relative to this receiver; all must be falsey for floor contact.
 @export var contact_blocked_paths: Array[NodePath] = []
+
+@export_group("Direct hits")
+## Optional direct-water marker, independent of ground contact and lifted artwork.
+@export var direct_point: Node2D:
+	set(value):
+		direct_point = value
+		if is_instance_valid(_query_proxy):
+			_query_proxy.synchronize()
+			_query_proxy.set_physics_process(true)
+## Optional body allowed to be the final obstruction hit when directly spraying this object.
+@export var obstacle_body: CollisionObject2D
 ## Optional direct-hit footprint, independent of floor-contact eligibility.
-@export var footprint: CollisionShape2D
+@export var footprint: CollisionShape2D:
+	set(value):
+		footprint = value
+		if is_instance_valid(_query_proxy):
+			_query_proxy.synchronize()
+			_query_proxy.set_physics_process(true)
+
+@export_group("Visuals")
 ## Optional artwork wrapper whose modulate is owned by this receiver while assigned.
 ## Put other modulation effects on parents or children; materials remain untouched.
 @export var artwork: Node2D:
@@ -46,9 +61,15 @@ signal contact_changed(enabled: bool)
 		artwork = value
 		if is_inside_tree():
 			_apply_tint()
+
+@export_group("Physics")
 ## Optional rigid body receiving the supporting surface's configured floor traction.
 ## Leave unset when a host movement/carrying component owns damping instead.
 @export var traction_body: RigidBody2D
+
+@export_group("Advanced")
+## Discover the nearest ancestor-scoped surface in this physics world.
+@export var automatic_surface: bool = false
 
 ## Retained object saturation, independent of the floor and other placements.
 var saturation: float = 0.0:
@@ -119,8 +140,9 @@ func refresh_contact() -> void:
 			return
 		surface = null
 		var ancestor: Node = get_parent()
+		var surfaces := get_tree().get_nodes_in_group(&"wet_surfaces")
 		while ancestor != null:
-			for node: Node in get_tree().get_nodes_in_group(&"wet_surfaces"):
+			for node: Node in surfaces:
 				var candidate: TileFluidSurface2D = node as TileFluidSurface2D
 				if candidate.contact_scope == ancestor and candidate.is_visible_in_tree() \
 						and candidate.get_world_2d() == get_world_2d():
@@ -181,12 +203,14 @@ func advance(delta: float) -> void:
 		surface_saturation = surface._sample_contact(point, _prepared_contact)
 	else:
 		_prepared_contact.clear()
-	var amount: float = _saturation
-	if settings.dry_seconds > 0.0:
-		amount = maxf(0.0, amount - delta / settings.dry_seconds)
-	if surface_saturation > amount:
-		amount = move_toward(amount, surface_saturation, settings.ground_absorption * delta)
-	_set_saturation(amount)
+	# Keep checking contact and live samples, but dry objects have no tint or drying work.
+	if _saturation > 0.0 or surface_saturation > 0.0:
+		var amount: float = _saturation
+		if settings.dry_seconds > 0.0:
+			amount = maxf(0.0, amount - delta / settings.dry_seconds)
+		if surface_saturation > amount:
+			amount = move_toward(amount, surface_saturation, settings.ground_absorption * delta)
+		_set_saturation(amount)
 	_traction.apply(traction_body, surface if contact_enabled else null, surface_saturation)
 
 

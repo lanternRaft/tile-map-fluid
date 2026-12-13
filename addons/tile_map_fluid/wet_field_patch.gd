@@ -9,6 +9,7 @@ var bounds: Rect2
 var corners: PackedInt32Array = []
 ## Actual floor contacts used for radius and visibility checks.
 var positions: PackedVector2Array = []
+var rectangular: bool
 var _center: Vector2 = Vector2.ZERO
 
 
@@ -20,8 +21,12 @@ func configure(outline: PackedVector2Array) -> void:
 		_center += vertex
 	_center /= float(polygon.size())
 	bounds = TileFluidFieldPolygons.bounds(polygon)
-	for point: Vector2 in TileFluidFieldPolygons.rectangle(bounds):
-		positions.append(TileFluidFieldPolygons.nearest(point, polygon))
+	var rectangle := TileFluidFieldPolygons.rectangle(bounds)
+	# Polygon clipping can rotate the first vertex or reverse the winding.
+	rectangular = polygon.size() == 4 and polygon.has(rectangle[0]) and polygon.has(rectangle[1]) \
+		and polygon.has(rectangle[2]) and polygon.has(rectangle[3])
+	for point: Vector2 in rectangle:
+		positions.append(point if rectangular else TileFluidFieldPolygons.nearest(point, polygon))
 	# The shader and gameplay use top-left, top-right, bottom-left, bottom-right.
 	var bottom_right: Vector2 = positions[2]
 	positions[2] = positions[3]
@@ -42,6 +47,10 @@ func sample(point: Vector2, values: PackedFloat32Array) -> float:
 func interpolate(point: Vector2, saturation: Color) -> float:
 	if not Geometry2D.is_point_in_polygon(point, polygon):
 		return 0.0
+	return interpolate_inside(point, saturation)
+
+
+func interpolate_inside(point: Vector2, saturation: Color) -> float:
 	var fraction: Vector2 = (point - bounds.position) / bounds.size
 	return lerpf(lerpf(saturation.r, saturation.g, fraction.x),
 		lerpf(saturation.b, saturation.a, fraction.x), fraction.y)

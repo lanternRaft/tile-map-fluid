@@ -144,6 +144,10 @@ func wetness_records() -> PackedFloat32Array:
 	return _field.wetness.shader_records()
 
 
+func _upload_wetness(target: TileFluidFloatTexture) -> void:
+	_field.wetness.upload_to(target)
+
+
 ## Shared scaled evaporation time for shader evaluation, without touching any sample.
 func drying_clock() -> Vector2:
 	return _field.wetness.shader_clock()
@@ -178,7 +182,7 @@ func sample(point: Vector2) -> float:
 		return 0.0
 	for patch: TileFluidFieldPatch in _field.patches(_cell(point)):
 		if Geometry2D.is_point_in_polygon(point, patch.polygon):
-			return patch.interpolate(point, patch_water(patch))
+			return patch.interpolate_inside(point, patch_water(patch))
 	return 0.0
 
 
@@ -222,6 +226,8 @@ func _sample_contact_validated(contact: TileFluidPreparedContact) -> float:
 	if contact.patch_id == 0:
 		return 0.0
 	var water: Color = _field.wetness.contact_water(contact.corners)
+	if water == Color(0, 0, 0, 0):
+		return 0.0
 	var fraction: Vector2 = contact.fraction
 	var value: float = lerpf(lerpf(water.r, water.g, fraction.x),
 		lerpf(water.b, water.a, fraction.x), fraction.y)

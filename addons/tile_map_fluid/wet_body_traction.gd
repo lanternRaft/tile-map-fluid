@@ -32,8 +32,10 @@ func apply(body: RigidBody2D, surface: TileFluidSurface2D, wet: float) -> void:
 	_last_linear = _dry_linear * multiplier
 	_last_angular = _dry_angular * multiplier \
 		if surface != null and surface.traction_affects_rotation else _dry_angular
-	body.linear_damp = _last_linear
-	body.angular_damp = _last_angular
+	if body.linear_damp != _last_linear:
+		body.linear_damp = _last_linear
+	if body.angular_damp != _last_angular:
+		body.angular_damp = _last_angular
 
 
 ## Release only the damping values still owned by this receiver.
