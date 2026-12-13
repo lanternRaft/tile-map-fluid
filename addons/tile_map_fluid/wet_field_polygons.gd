@@ -29,6 +29,10 @@ static func subtract(pieces: Array[PackedVector2Array], solid: PackedVector2Arra
 static func nearest(point: Vector2, polygon: PackedVector2Array) -> Vector2:
 	if Geometry2D.is_point_in_polygon(point, polygon):
 		return point
+	return nearest_edge(point, polygon)
+
+
+static func nearest_edge(point: Vector2, polygon: PackedVector2Array) -> Vector2:
 	var result: Vector2 = polygon[0]
 	for index: int in range(polygon.size()):
 		var candidate: Vector2 = Geometry2D.get_closest_point_to_segment(

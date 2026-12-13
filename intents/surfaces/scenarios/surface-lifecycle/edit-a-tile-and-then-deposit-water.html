@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit a tile and then deposit water · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00029-edit-a-tile-and-then-deposit-water">All surface scenarios</a>
+    <span>Surface lifecycle</span>
+  </nav>
+
+  <article class="scenario" id="surface-00029-edit-a-tile-and-then-deposit-water">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00029 · Surface lifecycle</span>
+      <a class="open-scenario" href="edit-a-tile-and-then-deposit-water.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Edit a tile and then deposit water</h1>
+
+    <p class="requirement">
+      <strong>Expose coverage and water updates.</strong>
+      The surface SHALL report tile coverage invalidation and forward backend change notifications so a host can observe both coverage edits and water writes.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Start a grid surface with one 32 × 32 tile at cell <code>(0, 0)</code>, cell <code>(1, 0)</code> empty, and drying off. Connect listeners to <code>coverage_changed</code> and <code>changed</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Add an eligible tile at <code>(1, 0)</code>. After the layer reports its edit, query <code>(48, 16)</code> without calling <code>refresh_coverage()</code> yourself.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The surface reports <code>coverage_changed</code>. The query prepares the changed floor on demand and the new center is covered and reads <code>0.0</code>. Preparing the grid can also emit <code>changed</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>With coverage now prepared, clear the signal counts and deposit <code>0.4</code> at <code>(48, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The deposit succeeds, emits one <code>changed</code> and no <code>coverage_changed</code>, and the new center reads <code>0.4</code> within <code>0.0001</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Edit a tile and then deposit water">
+      <div class="frame">
+        <div class="frame-title">Edit the tile layer</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Layer change</span>
+            <span class="tile">→</span>
+            <span class="tile">coverage_changed</span>
+          </div>
+        </div>
+        <div class="frame-note">Next query prepares coverage. New center reads 0.00.</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Deposit after preparation</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">0.40 dose</span>
+            <span class="tile">→</span>
+            <span class="tile">changed</span>
+          </div>
+        </div>
+        <div class="frame-note">Center reads 0.40. No coverage_changed.</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_removal_reentry_and_freed_dependencies</code> checks layer notifications, and <code>test_tile_holes_and_live_openings</code> checks dry new floor after an explicit refresh. <code>test_reentrant_reads_after_writes_and_layer_lifetime</code> checks immediate reads on backend writes. The full signal sequence with lazy refresh requires a manual check.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00029"
+title = "Edit a tile and then deposit water"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_binding.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = [
+  "tests/test_wetness_simulation_lifecycle.gd",
+  "tests/test_wetness_coverage_contracts.gd",
+  "tests/test_prepared_contacts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switch from the default to per-tile eligibility · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00007-switch-from-the-default-to-per-tile-eligibility">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00007-switch-from-the-default-to-per-tile-eligibility">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00007 · Floor coverage</span>
+      <a class="open-scenario" href="switch-from-the-default-to-per-tile-eligibility.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Switch from the default to per-tile eligibility</h1>
+
+    <p class="requirement">
+      <strong>Configure which tiles receive water.</strong>
+      The surface SHALL use the configured boolean TileSet custom-data field when present and fall back to the configured default when the field is missing or its name is empty.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Place two distinct 32 × 32 atlas entries side by side. Label their centers A <code>(16, 16)</code> and B <code>(48, 16)</code>. Use default surface settings and a TileSet without a field named <code>receives_water</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Query both centers with <code>contains_world_point</code>. Set <code>receives_water_by_default = false</code>, refresh coverage, and query again.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Both are covered initially. Both are excluded with the fallback disabled.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Add a boolean TileSet custom-data field named <code>receives_water</code>. Set A to <code>true</code> and B to <code>false</code> and refresh.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Only A is covered. Clear <code>receives_water_key</code>, refresh again, and verify both are excluded by the current fallback.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Switch from the default to per-tile eligibility">
+      <div class="frame">
+        <div class="frame-title">Default on</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile enabled">A</span>
+            <span class="tile enabled">B</span>
+          </div>
+        </div>
+        <div class="frame-note">Both covered</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Fallback off</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile blocked">A</span>
+            <span class="tile blocked">B</span>
+          </div>
+        </div>
+        <div class="frame-note">Both excluded</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Boolean field</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile enabled">A true</span>
+            <span class="tile blocked">B false</span>
+          </div>
+        </div>
+        <div class="frame-note">Only A covered</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Empty field name</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile blocked">A</span>
+            <span class="tile blocked">B</span>
+          </div>
+        </div>
+        <div class="frame-note">Fallback off applies again</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_metadata_defaults_and_boolean_opt_in</code> checks both fallback modes and the true case on repeated placements of one atlas entry. Mixed entries and an empty field name require a manual check.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00007"
+title = "Switch from the default to per-tile eligibility"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_coverage.gd",
+  "addons/tile_map_fluid/wet_surface_settings.gd",
+]
+tests = [
+  "tests/test_wetness_coverage_contracts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

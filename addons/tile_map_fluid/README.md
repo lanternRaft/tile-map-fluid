@@ -31,7 +31,8 @@ all references can be inspected and adjusted in the scene tree/Inspector.
 
 ## Composition
 
-1. Add `TileFluidSurface2D` under a vanilla `TileMapLayer` and assign `tile_layer`.
+1. Add `TileFluidSurface2D` under a vanilla `TileMapLayer`. The direct parent
+   supplies coordinates on entry unless you assign `tile_layer` explicitly.
    Surface automatically creates its simulation and renderer; configure visuals
    through `appearance`. An explicitly assigned simulation must be a dedicated child.
    The addon reads occupied tiles from the assigned layer and clips blocking
@@ -64,7 +65,7 @@ all references can be inspected and adjusted in the scene tree/Inspector.
 ## Surface rendering and movement
 
 For the game's hose behavior, add `TileFluidSpray2D` directly to the tool scene and
-assign `surface`, `receiver_scope`, and a scene-local `TileFluidSpraySettings` Resource.
+assign `surface`. Optionally limit discovery with `receiver_scope` and tune the spray settings.
 Position it at the floor-space outlet and point its positive X axis along the spray.
 Sprays and footprint emitters share direct queries at their current pose. Newly
 created or moved proxies supplement the physics snapshot until its next update.
@@ -74,7 +75,15 @@ splash spacing, growing radii, and obstacle mask in the Inspector. Shared
 `TileFluidSprayGeometry` checks also support plant-care targeting; water delivery
 does not perform care or consume supplies.
 
-This spray intentionally adds overlapping soft splashes rather than a uniform
+Both tools accept `set_active(bool)` or direct assignment to `active`. Each transition
+emits `active_changed` once. A manual `emit_dose(dose)` works while inactive and
+returns true for a validated emission, even if nothing gets wet. Check
+`settings.validation_error()` for configuration problems. For compatibility,
+`emitted` reports the requested spray dose and the footprint dose clamped to one.
+Spray settings also retain `is_valid()` as a convenience.
+
+The spray retains an eight-pixel half-width near the outlet even at zero spread.
+It adds overlapping soft splashes rather than a uniform
 union stamp. Denser sampling increases saturation. Each splash radius grows with
 local saturation; the grid resolution still limits the apparent edge precision.
 Grounded receivers with a `footprint` accept center/nearest-axis shape probes;
@@ -99,7 +108,8 @@ elapsed evaporation from each corner before interpolation. Drying advances only
 the shared simulation clock: it never rewrites samples, emits `changed`, or uploads
 the field. Deposits and geometry edits emit `changed` and upload updated records.
 `saturation_buffer()` remains an explicit snapshot of current wetness for diagnostics;
-the renderer uses `wetness_records()` and `drying_clock()` instead.
+the renderer uploads records directly and reads `drying_clock()`. The public
+`wetness_records()` method returns an independent diagnostic copy.
 Explicit contact indices preserve barriers
 and newly exposed dry seams; rectangular texture filtering cannot connect them.
 Only changed ordering bands replace geometry. Neither visuals nor saturation
@@ -173,8 +183,10 @@ presentation, and `TileFluidSurfaceLifecycle`. Assign the tile layer, receiver
 scope, and appearance. New surfaces manage renderer placement automatically. The lifecycle refreshes
 startup obstacles after physics registration and batches `request_obstacles(world_bounds)`
 notifications at that same safe boundary. Empty bounds mean a full refresh.
-Set `lifecycle.staged` before tree entry for a frozen host, then call
-`advance_initialization()` until it returns true. Each step prepares one lattice row;
+For a bare Surface, enable `staged_initialization` before tree entry to create
+and connect a lifecycle automatically. An explicitly assigned lifecycle keeps
+its own `staged` setting. In either case, call `surface.lifecycle.advance_initialization()`
+until it returns true. Each step prepares one lattice row;
 automatic evaporation stays suspended until completion. `lifecycle.rebuild()` clears
 water and restarts preparation. `anchor_to_coverage` optionally anchors the lattice
 to the initial envelope; otherwise `settings.sample_origin` remains authoritative.

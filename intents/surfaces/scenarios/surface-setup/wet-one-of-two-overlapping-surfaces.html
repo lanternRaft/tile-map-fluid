@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wet one of two overlapping surfaces · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00003-wet-one-of-two-overlapping-surfaces">All surface scenarios</a>
+    <span>Surface setup</span>
+  </nav>
+
+  <article class="scenario" id="surface-00003-wet-one-of-two-overlapping-surfaces">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00003 · Surface setup</span>
+      <a class="open-scenario" href="wet-one-of-two-overlapping-surfaces.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Wet one of two overlapping surfaces</h1>
+
+    <p class="requirement">
+      <strong>Keep water local to each surface.</strong>
+      Each surface SHALL own its runtime saturation independently of overlapping surfaces and shared authored resources.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Prepare two aligned layers with a 32 × 32 tile at cell <code>(0, 0)</code> on each. Use the same TileSet and settings resource, with drying off. Record the tile’s authored modulation color and the settings.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Deposit <code>0.4</code> through surface A at the shared center <code>(16, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>A reads <code>0.4</code> within <code>0.0001</code>, B reads <code>0.0</code>, and the shared tile color and settings retain the recorded values.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Wet one of two overlapping surfaces">
+      <div class="frame">
+        <div class="frame-title">Same world point</div>
+        <ol class="layers">
+          <li>Surface A</li>
+          <li>Surface B</li>
+          <li>Shared tile data</li>
+        </ol>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Deposit 0.40 on A</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:40%">0.40</span>
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">A is wet · B stays dry</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_placements_and_instances_are_independent</code> checks shared resource identity and independent readings. <code>test_evaporation_is_partition_invariant_and_does_not_edit_shared_tile_data</code> checks the tile color during a wetting and drying sequence.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00003"
+title = "Wet one of two overlapping surfaces"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+  "addons/tile_map_fluid/wet_surface_settings.gd",
+]
+tests = [
+  "tests/test_wetness_contracts.gd",
+  "tests/test_wetness_invariants.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

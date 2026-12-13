@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control a spray between physics ticks · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00037-control-a-spray-between-physics-ticks">All surface scenarios</a>
+    <span>Floor wetting</span>
+  </nav>
+
+  <article class="scenario" id="surface-00037-control-a-spray-between-physics-ticks">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00037 · Floor wetting</span>
+      <a class="open-scenario" href="control-a-spray-between-physics-ticks.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Control a spray between physics ticks</h1>
+
+    <p class="requirement">
+      <strong>Control continuous and manual doses.</strong>
+      A spray SHALL signal each change of activation once and report whether a manual dose was accepted even while inactive.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>An inactive spray has a valid surface and a dry receiver on its axis.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Call <code>set_active(true)</code>, assign <code>active = true</code>, then call <code>set_active(false)</code> before the next physics tick.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span><code>active_changed</code> reports true then false. No water is added.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Try <code>emit_dose(0.5)</code> at a 90° half-angle, then set the half-angle to 0° and call <code>emit_dose(1.5)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The invalid angle produces a settings validation error and the first call returns false. The second returns true, emits the requested dose of 1.5 once and saturates the receiver at 1.0.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Control a spray between physics ticks">
+      <div class="frame">
+        <div class="frame-title">Toggle twice</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile empty">0.0</span>
+          </div>
+        </div>
+        <div class="frame-note">No physics tick</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Invalid angle</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile blocked">false</span>
+          </div>
+        </div>
+        <div class="frame-note">No emission</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Manual dose</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile damp">1.0</span>
+          </div>
+        </div>
+        <div class="frame-note">Receiver at capacity</div>
+      </div>
+    </figure>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00037"
+title = "Control a spray between physics ticks"
+implementation = [
+  "addons/tile_map_fluid/water_spray_2d.gd",
+  "addons/tile_map_fluid/water_spray_settings.gd",
+  "addons/tile_map_fluid/wettable_2d.gd",
+]
+tests = [
+  "tests/test_water_spray.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

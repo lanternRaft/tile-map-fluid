@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repeatedly wet and reclip the same region · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00033-repeatedly-wet-and-reclip-the-same-region">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00033-repeatedly-wet-and-reclip-the-same-region">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00033 · Floor coverage</span>
+      <a class="open-scenario" href="repeatedly-wet-and-reclip-the-same-region.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Repeatedly wet and reclip the same region</h1>
+
+    <p class="requirement">
+      <strong>Keep steady grid work local and bounded.</strong>
+      On prepared coverage, distant floor SHALL add no per-point search work, and repeated deposits and local edits SHALL keep sample allocation bounded for a fixed set of floor shapes.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use one 32 × 32 tile, a 32 px grid, and no drying. Put a 2 × 32 solid rectangle on physics layer 1 spanning the tile’s height, centered at y = <code>16</code>. Alternate its x position between <code>10</code> and <code>22</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>For 100 cycles move the wall, wait for physics registration, and refresh the world rectangle <code>(9, 0, 14, 32)</code> covering both positions. After each refresh deposit <code>0.5</code> at <code>(4, 16)</code>. Record the grid’s <code>sample_count</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The deposit succeeds in both positions. Once both layouts have been exercised, later cycles stay at or below the maximum sample count from the first two cycles.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Repeatedly wet and reclip the same region">
+      <div class="frame">
+        <div class="frame-title">Wall at x = 10</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:50%">Wet x = 4</span>
+            <span class="tile wall">Wall at 10</span>
+            <span class="tile">Floor</span>
+          </div>
+        </div>
+        <div class="frame-note">Deposit after reclip</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Wall at x = 22</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:50%">Wet x = 4</span>
+            <span class="tile">Floor</span>
+            <span class="tile wall">Wall at 22</span>
+          </div>
+        </div>
+        <div class="frame-note">Repeat under the same storage ceiling</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_regional_replacements_bound_storage_and_preserve_water</code> checks 100 storage-level replacements. <code>test_clamping_evaporation_and_bounded_storage</code> checks 100 deposits. The combined collider and deposit loop is a manual check.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00033"
+title = "Repeatedly wet and reclip the same region"
+implementation = [
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+  "addons/tile_map_fluid/wet_field_region.gd",
+  "addons/tile_map_fluid/wet_field_storage.gd",
+]
+tests = [
+  "tests/test_contact_storage.gd",
+  "tests/test_wet_grid_simulation.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

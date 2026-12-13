@@ -57,8 +57,11 @@ func synchronize(surface: TileFluidSurface2D, parent: Node2D, band_rows: int,
 ## Keep authored draw anchors aligned with transformed/composed layers and external parents.
 func position_bands(pose: Transform2D, wet: bool) -> void:
 	for band: TileFluidSurfaceRow in _bands.values():
-		band.global_transform = pose * Transform2D(0.0, band.anchor)
-		band.visible = wet
+		var target := pose * Transform2D(0.0, band.anchor)
+		if band.global_transform != target:
+			band.global_transform = target
+		if band.visible != wet:
+			band.visible = wet
 
 
 ## Read-only node handles for host overlap tests and diagnostics, without host ownership.

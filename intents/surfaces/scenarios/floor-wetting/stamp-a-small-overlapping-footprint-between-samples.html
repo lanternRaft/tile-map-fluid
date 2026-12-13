@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stamp a small overlapping footprint between samples · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00017-stamp-a-small-overlapping-footprint-between-samples">All surface scenarios</a>
+    <span>Floor wetting</span>
+  </nav>
+
+  <article class="scenario" id="surface-00017-stamp-a-small-overlapping-footprint-between-samples">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00017 · Floor wetting</span>
+      <a class="open-scenario" href="stamp-a-small-overlapping-footprint-between-samples.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Stamp a small overlapping footprint between samples</h1>
+
+    <p class="requirement">
+      <strong>Apply one dose per footprint sample.</strong>
+      A footprint SHALL dose each affected floor sample once across all enabled shapes, including by wetting an intersected patch when none of its samples lie inside the footprint.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use one dry 32 × 32 tile on a 32 px grid with samples at its four corners. Give a <code>TileFluidFootprint2D</code> two enabled 2 px radius circles at <code>(15, 16)</code> and <code>(17, 16)</code>. The circles overlap and contain no corner samples.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Call <code>surface.stamp(footprint, 0.2, Vector2(16, 16), 0)</code> once, with drying disabled.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The stamp returns <code>true</code> and the tile center reads <code>0.2</code> within <code>0.0001</code>, one dose from the combined footprint.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Stamp a small overlapping footprint between samples">
+      <div class="frame">
+        <div class="frame-title">32 px tile · four sample corners</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">●</span>
+            <span class="tile">●</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile overlap">Two circles at the center</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile">●</span>
+            <span class="tile">●</span>
+          </div>
+        </div>
+        <div class="frame-note">No corner lies inside either circle</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After one stamp</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:20%">Center · 0.20</span>
+          </div>
+        </div>
+        <div class="frame-note">The overlapping shapes deliver one dose</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_subcell_footprints_and_overlapping_shapes</code> checks tiny circles, rectangles, and an overlapping polygon with the same single-dose result.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00017"
+title = "Stamp a small overlapping footprint between samples"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_water.gd",
+  "addons/tile_map_fluid/wet_grid_stamp.gd",
+  "addons/tile_map_fluid/wet_stamp_footprint.gd",
+]
+tests = [
+  "tests/test_wet_grid_emission.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Query the same local floor beside a much larger map · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00033-query-the-same-local-floor-beside-a-much-larger-map">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00033-query-the-same-local-floor-beside-a-much-larger-map">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00033 · Floor coverage</span>
+      <a class="open-scenario" href="query-the-same-local-floor-beside-a-much-larger-map.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Query the same local floor beside a much larger map</h1>
+
+    <p class="requirement">
+      <strong>Keep steady grid work local and bounded.</strong>
+      On prepared coverage, distant floor SHALL add no per-point search work, and repeated deposits and local edits SHALL keep sample allocation bounded for a fixed set of floor shapes.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Prepare an 8 × 8 and a 100 × 100 surface of 32 × 32 tiles with identical grid settings, no obstacles, and drying off. Use <code>(112, 112)</code> as the interior probe on both surfaces.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Read each point dry, deposit <code>0.4</code> there, then repeat <code>saturation_at</code> on both surfaces with no changes in between.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Both initially read <code>0.0</code> and then <code>0.4</code> within <code>0.0001</code>. A diagnostic trace of a steady read checks the same local cell on both maps. At a grid edge the search may include the neighboring cell, and at a corner it may include up to four cells.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Query the same local floor beside a much larger map">
+      <div class="frame">
+        <div class="frame-title">64 tiles</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:40%">Probe · 0.40</span>
+          </div>
+        </div>
+        <div class="frame-note">(112, 112) · one local grid cell</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">10,000 tiles</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:40%">Probe · 0.40</span>
+            <span class="tile many">Distant floor</span>
+          </div>
+        </div>
+        <div class="frame-note">(112, 112) · same local cell</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_public_contact_queries_do_not_scale_with_floor_area</code> times prepared receiver and public queries together on 64 and 10,000 tiles with generous relative bounds. It does not count the buckets a public query checks.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00033"
+title = "Query the same local floor beside a much larger map"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_coverage.gd",
+  "addons/tile_map_fluid/wet_surface_water.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = [
+  "tests/test_tile_coverage.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

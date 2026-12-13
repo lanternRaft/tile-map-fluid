@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Query a tile in a transformed layer · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00004-query-a-tile-in-a-transformed-layer">All surface scenarios</a>
+    <span>Surface setup</span>
+  </nav>
+
+  <article class="scenario" id="surface-00004-query-a-tile-in-a-transformed-layer">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00004 · Surface setup</span>
+      <a class="open-scenario" href="query-a-tile-in-a-transformed-layer.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Query a tile in a transformed layer</h1>
+
+    <p class="requirement">
+      <strong>Use the referenced layer’s coordinates.</strong>
+      World-space deposits and queries SHALL use the assigned layer’s transform.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Place a 32 × 32 tile at cell <code>(-1, -1)</code> on a layer translated to <code>(-200, 90)</code>, rotated by <code>0.3</code> radians and scaled by <code>(2, 1.5)</code>. Set the surface’s own local position to <code>(100, 200)</code>, disable drying, and use a 32 px grid at origin <code>(0, 0)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Compute <code>p = layer.to_global(Vector2(-16, -16))</code>. Check coverage, deposit <code>0.5</code> at p, and read saturation at p.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The coverage check and deposit return <code>true</code>, and p reads <code>0.5</code> within <code>0.0001</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Query a tile in a transformed layer">
+      <div class="frame">
+        <div class="frame-title">Layer-local tile</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:50%">(-16, -16)</span>
+          </div>
+        </div>
+        <div class="frame-note">Center of cell (-1, -1)</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">World query</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Layer transform</span>
+            <span class="tile">↦</span>
+            <span class="tile">0.50 at p</span>
+          </div>
+        </div>
+        <div class="frame-note">Surface position (100, 200) is independent</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_layer_coordinates_and_live_coverage</code> checks transformed coverage on the negative tile and a deposit on tile (0, 0). The exact negative-tile deposit is a manual check.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00004"
+title = "Query a tile in a transformed layer"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_water.gd",
+  "addons/tile_map_fluid/wet_surface_coverage.gd",
+]
+tests = [
+  "tests/test_wetness_contracts.gd",
+  "tests/test_wet_grid_simulation.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

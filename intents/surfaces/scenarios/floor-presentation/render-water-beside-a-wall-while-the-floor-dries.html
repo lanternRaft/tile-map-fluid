@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Render water beside a wall while the floor dries · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00023-render-water-beside-a-wall-while-the-floor-dries">All surface scenarios</a>
+    <span>Floor presentation</span>
+  </nav>
+
+  <article class="scenario" id="surface-00023-render-water-beside-a-wall-while-the-floor-dries">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00023 · Floor presentation</span>
+      <a class="open-scenario" href="render-water-beside-a-wall-while-the-floor-dries.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Render water beside a wall while the floor dries</h1>
+
+    <p class="requirement">
+      <strong>Draw current water on wettable floor.</strong>
+      The built-in presenter SHALL draw water only on wet, exposed floor, fade it as saturation falls, and remove it where floor coverage disappears.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use two adjacent 32 × 32 tiles in a transparent viewport with floor artwork hidden. Put a 2 px solid wall at x = <code>15</code> across the first tile and enable clipping. Use a fully opaque white water texture, tint alpha <code>0.8</code>, and manual simulation and presentation updates.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>After physics registers the wall, refresh coverage, deposit <code>1.0</code> at <code>(8, 16)</code>, and refresh the presenter. Capture a rendered frame.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The alpha at <code>(8, 16)</code> is about <code>0.8</code>. The pixels at <code>(15, 16)</code> under the wall and <code>(24, 16)</code> on the dry side are transparent.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Deposit <code>1.0</code> at the second center <code>(48, 16)</code> and refresh. Then advance <code>0.5</code> seconds at a drying time of <code>1.0</code> and refresh again. Finally erase the second tile, refresh coverage and presentation, and capture each state.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>At <code>(48, 16)</code> the overlay has alpha above <code>0.7</code> when wet and between <code>0.3</code> and <code>0.5</code> after drying halfway. The pixel is transparent after removal.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Render water beside a wall while the floor dries">
+      <div class="frame">
+        <div class="frame-title">Deposit beside wall</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:100%">x 8 · α ≈ 0.8</span>
+            <span class="tile wall">x 15 · α 0</span>
+            <span class="tile water" style="--water:0%">x 24 · α 0</span>
+          </div>
+        </div>
+        <div class="frame-note">First tile, y = 16</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Second tile at x = 48</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:100%">Wet · α ≈ 0.8</span>
+            <span class="tile water" style="--water:50%">Half dry · α ≈ 0.4</span>
+            <span class="tile empty">Removed · α 0</span>
+          </div>
+        </div>
+        <div class="frame-note">Refresh and capture at each step</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> The rendered-only <code>test_batched_and_clipped_pixels_follow_wetting_drying_and_removed_coverage</code> samples those points after applying a viewport translation.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00023"
+title = "Render water beside a wall while the floor dries"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+  "addons/tile_map_fluid/wet_surface_row.gd",
+  "addons/tile_map_fluid/assets/wet_surface.gdshader",
+]
+tests = [
+  "tests/test_rendered.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

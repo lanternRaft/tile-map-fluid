@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage a floor without wiring a lifecycle · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00030-stage-a-floor-without-wiring-a-lifecycle">All surface scenarios</a>
+    <span>Surface lifecycle</span>
+  </nav>
+
+  <article class="scenario" id="surface-00030-stage-a-floor-without-wiring-a-lifecycle">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00030 · Surface lifecycle</span>
+      <a class="open-scenario" href="stage-a-floor-without-wiring-a-lifecycle.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Stage a floor without wiring a lifecycle</h1>
+
+    <p class="requirement">
+      <strong>Prepare a surface in stages.</strong>
+      A staged grid surface SHALL let the host prepare coverage a row at a time and keep automatic drying suspended until preparation finishes.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Place a bare surface under a layer with one 32 × 32 tile. Enable <code>staged_initialization</code> and leave <code>lifecycle</code> unset.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Add the layer to the scene and allow deferred setup to run.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The surface connects its own lifecycle and presenter. The grid has zero cells and the presenter waits for manual refreshes.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Call <code>surface.lifecycle.advance_initialization()</code> three times.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The calls return false, false and true. The grid has one cell and automatic presentation resumes.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Stage a floor without wiring a lifecycle">
+      <div class="frame">
+        <div class="frame-title">At startup</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile empty">0 cells</span>
+          </div>
+        </div>
+        <div class="frame-note">Lifecycle connected</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After the row</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile damp">1 cell</span>
+          </div>
+        </div>
+        <div class="frame-note">One prepared tile</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">On completion</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile enabled">Ready</span>
+          </div>
+        </div>
+        <div class="frame-note">Automatic updates resume</div>
+      </div>
+    </figure>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00030"
+title = "Stage a floor without wiring a lifecycle"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_lifecycle.gd",
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+]
+tests = [
+  "tests/test_surface_configuration.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

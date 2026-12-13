@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Query a tile edge next to an empty cell · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00006-query-a-tile-edge-next-to-an-empty-cell">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00006-query-a-tile-edge-next-to-an-empty-cell">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00006 · Floor coverage</span>
+      <a class="open-scenario" href="query-a-tile-edge-next-to-an-empty-cell.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Query a tile edge next to an empty cell</h1>
+
+    <p class="requirement">
+      <strong>Derive coverage from occupied atlas tiles.</strong>
+      An enabled rectangular, stacked atlas layer SHALL supply coverage from the full cell area of each eligible tile, including its edges.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>On an untransformed layer with no obstacles, place one eligible 32 × 32 atlas tile at cell <code>(0, 0)</code>. Leave cell <code>(1, 0)</code> empty and use a 32 px grid at origin <code>(0, 0)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Call <code>contains_world_point</code> at <code>(32, 16)</code>, <code>(0, 0)</code>, and <code>(32.1, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The right edge and top-left corner return <code>true</code>. The point <code>0.1</code> px beyond the edge returns <code>false</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Query a tile edge next to an empty cell">
+      <div class="frame">
+        <div class="frame-title">Covered boundary</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile enabled">(0, 0)</span>
+            <span class="tile enabled">(32, 16)</span>
+          </div>
+        </div>
+        <div class="frame-note">Corner and right edge of cell (0, 0)</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Outside</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile empty">(32.1, 16)</span>
+          </div>
+        </div>
+        <div class="frame-note">0.1 px into the empty cell</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_tile_boundary_queries_stay_inclusive</code> checks all three positions. This is the tile coverage predicate, which is also independent of collider clipping.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00006"
+title = "Query a tile edge next to an empty cell"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_coverage.gd",
+  "addons/tile_map_fluid/wet_field_layout.gd",
+]
+tests = [
+  "tests/test_tile_coverage.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

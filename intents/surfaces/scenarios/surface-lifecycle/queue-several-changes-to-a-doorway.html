@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Queue several changes to a doorway · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00031-queue-several-changes-to-a-doorway">All surface scenarios</a>
+    <span>Surface lifecycle</span>
+  </nav>
+
+  <article class="scenario" id="surface-00031-queue-several-changes-to-a-doorway">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00031 · Surface lifecycle</span>
+      <a class="open-scenario" href="queue-several-changes-to-a-doorway.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Queue several changes to a doorway</h1>
+
+    <p class="requirement">
+      <strong>Batch obstacle requests after physics.</strong>
+      The lifecycle SHALL merge queued obstacle bounds into one refresh after physics processes the changes, with an empty request selecting the whole floor.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use an immediate <code>wet_surface.tscn</code> with 32 px tiles at <code>(0, 0)</code> and <code>(0, 8)</code>, a 32 px grid, and drying off. Wait for startup refreshes, record <code>coverage_changed</code> payloads, and wet the first center <code>(16, 16)</code> to <code>0.75</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Enable a 32 × 32 solid door collider over the first tile on the surface’s mask. In the same turn, request world regions <code>Rect2(0, 0, 16, 32)</code> and <code>Rect2(16, 0, 16, 32)</code> through <code>lifecycle.request_obstacles</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>There is no synchronous refresh. After the next physics frame and the following process-frame callback, one refresh reports <code>Rect2(0, 0, 32, 32)</code>, and the door center reads <code>0.0</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Repeat the batch with an empty <code>Rect2()</code> request added before it flushes.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>There is one refresh with an empty bounds payload, indicating that it covered the whole floor, including the distant tile.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Queue several changes to a doorway">
+      <div class="frame">
+        <div class="frame-title">Queue in one turn</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Left half</span>
+            <span class="tile">+</span>
+            <span class="tile">Right half</span>
+          </div>
+        </div>
+        <div class="frame-note">No synchronous refresh</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Physics, then process callback</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">One refresh · full doorway</span>
+          </div>
+        </div>
+        <div class="frame-note">Closed center reads 0.00</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">With an empty request</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">One refresh · entire floor</span>
+          </div>
+        </div>
+        <div class="frame-note">The distant tile is included</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_obstacle_requests_coalesce_and_teardown_cancels_pending_work</code> checks one replacement for eight identical requests. <code>test_tile_holes_and_regional_colliders</code> checks physics registration with a direct refresh. Distinct unions and an empty request taking precedence require manual checks.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00031"
+title = "Queue several changes to a doorway"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_lifecycle.gd",
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+]
+tests = [
+  "tests/test_surface_configuration.gd",
+  "tests/test_tile_coverage.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

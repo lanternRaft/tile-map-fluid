@@ -92,6 +92,11 @@ func shader_clock() -> Vector2:
 	return Vector2(floorf(clock), clock - floorf(clock))
 
 
+## Renderer consumes the live buffer synchronously. Diagnostic callers still get a copy.
+func upload_to(target: TileFluidFloatTexture) -> void:
+	target.upload(_records, 4)
+
+
 ## Upload only on writes: saturation, whole update time, fractional update time, unused.
 func shader_records() -> PackedFloat32Array:
 	return _records.duplicate()
@@ -112,5 +117,10 @@ func _find_last_wet() -> void:
 
 ## Prepared contacts retain sample identities, not geometry or final wetness.
 func contact_water(corners: PackedInt32Array) -> Color:
+	# Untouched contacts cost four indexed reads. A write to any shared corner
+	# takes effect immediately, even in a reentrant callback in the same tick.
+	if values[corners[0]] == 0.0 and values[corners[1]] == 0.0 \
+			and values[corners[2]] == 0.0 and values[corners[3]] == 0.0:
+		return Color(0, 0, 0, 0)
 	return Color(get_water(corners[0]), get_water(corners[1]),
 		get_water(corners[2]), get_water(corners[3]))

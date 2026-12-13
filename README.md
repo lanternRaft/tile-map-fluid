@@ -48,7 +48,7 @@ In the demo scene, expand `Floor` to find `Surface` (`TileFluidSurface2D`) and i
 `Simulation` child. They are authored directly in the demo scene. `Surface`
 stores and coordinates floor wetness and automatically owns its renderer. The emitter and wettable objects reference `Floor/Surface`.
 
-Add `TileFluidSurface2D` and assign its `tile_layer` and coverage. Surface automatically
+Add `TileFluidSurface2D` under a `TileMapLayer` to use its occupied tiles. Surface automatically
 creates its simulation and renderer; configure water visuals through its
 `appearance` resource. No separate Presentation node or renderer wiring is needed.
 Water mesh rows are placed automatically in the nearest ancestor's Y-sorted world
@@ -69,14 +69,14 @@ simulation and renderer automatically when they are not already configured.
 
 | Node (Godot base type) | Purpose | Where it belongs |
 | --- | --- | --- |
-| `TileFluidSurface2D` (`Node2D`) | Connects floor coverage, saturation queries, deposits, drying, receivers, and optional traction. | Under the floor `TileMapLayer`, or under the room when composing several layers. Assign `tile_layer` for coordinates. |
+| `TileFluidSurface2D` (`Node2D`) | Connects floor coverage, saturation queries, deposits, drying, receivers, and optional traction. | Under the floor `TileMapLayer`, or under the room when composing several layers. Set `tile_layer` only to override the parent or reference a separate layer. |
 | `TileFluidGridSimulation` (`TileFluidSurfaceSimulation` → `Node`) | Stores and simulates the floor's saturation grid. | Created automatically as a direct child of `TileFluidSurface2D`. Explicit custom backends must also be direct children. |
 | `TileFluidSurfacePresentation` (`Node2D`) | Internal renderer owned automatically by Surface. | No manual placement required; configure `TileFluidSurface2D.appearance`. |
-| `TileFluidSurfaceLifecycle` (`Node`) | Prepares startup coverage, supports staged initialization, and batches obstacle updates after physics registration. | Usually under `TileFluidSurface2D`; assign `surface`, optional `presentation`, and the surface's `lifecycle`. |
+| `TileFluidSurfaceLifecycle` (`Node`) | Prepares startup coverage, supports staged initialization, and batches obstacle updates after physics registration. | Enable `staged_initialization` on Surface for automatic wiring, or assign an explicit lifecycle. |
 | `TileFluidEmitter2D` (`Node2D`) | Applies a uniform dose over a footprint, continuously while active or through `emit_dose()`. | Under the watering tool or source; assign one destination `surface` and its `footprint`. |
 | `TileFluidFootprint2D` (`Area2D`) | Defines the emitter's shape union and discovers wettable objects. | Usually under `TileFluidEmitter2D`; its `CollisionShape2D` / filled `CollisionPolygon2D` shapes **must be direct children**. |
-| `TileFluidSpray2D` (`Node2D`) | Emits overlapping soft splashes in a hose cone, with obstacle checks and receiver wetting. An alternative to footprint emission. | Under the watering tool, at its floor-space outlet, with positive X pointing along the spray; assign `surface` and `receiver_scope` or explicit `receivers`. |
-| `TileFluidWettable2D` (`Area2D`) | Gives an object retained wetness, ground absorption, drying, direct-water signals, optional artwork tinting, and rigid-body traction. | Under the object/body; add a direct child collision shape for Area discovery and assign `surface`, `contact_point`, and `direct_point`. |
+| `TileFluidSpray2D` (`Node2D`) | Emits overlapping soft splashes in a hose cone, with obstacle checks and receiver wetting. An alternative to footprint emission. | Under the watering tool, at its floor-space outlet, with positive X pointing along the spray; assign `surface`. Optionally restrict discovery with `receiver_scope`. |
+| `TileFluidWettable2D` (`Area2D`) | Gives an object retained wetness, ground absorption, drying, direct-water signals, optional artwork tinting, and rigid-body traction. | Under the object/body; assign `surface`. Markers and collision shapes are optional. |
 | `TileFluidSurfaceSimulation` (`Node`, abstract) | Backend contract for custom deposition, sampling, and drying. | Subclass it instead of instantiating it; the concrete backend **must be a direct child** of its surface. |
 | `TileFluidSurfaceRow` (`MeshInstance2D`) | Internal water mesh for a rendering row/batch. | Created and managed automatically by the renderer in the world sorting band; do not add manually. |
 
@@ -96,17 +96,17 @@ Room (Node2D, y_sort_enabled = true)
         └── CollisionShape2D
 ```
 
-- On `Surface`, assign `tile_layer = Floor` and configure `settings` and
+- On `Surface`, configure `settings` and
   `appearance`. Simulation and rendering are managed internally.
-- On `Emitter`, assign `surface = Surface` and `footprint = Footprint`. Match
-  the footprint's collision mask to the receiver's collision layer.
+- On `Emitter`, assign `surface = Surface` and `footprint = Footprint`.
 - On `Receiver`, assign `surface = Surface`, its contact/direct-water markers,
   and `obstacle_body = Crate`. Assign `artwork` to a regular `Node2D` wrapper
   for wet tinting. Enable Surface traction and assign `traction_body`
   for wet-ground drag.
 
 For a hose, replace `Emitter` and its footprint subtree with a `TileFluidSpray2D`
-child of `WateringTool`; set its `surface = WetSurface` and `receiver_scope = World`.
+child of `WateringTool`; set `surface = Surface`. Both tools support `set_active()`, `active_changed`
+and `emit_dose()`, which returns whether the emission was accepted.
 Use either emission approach for a single water source unless double dosing is
 intentional. Keep floor art behind the water/object sorting band.
 

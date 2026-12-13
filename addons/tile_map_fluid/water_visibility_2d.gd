@@ -16,7 +16,7 @@ static func reaches(world: World2D, source: Vector2, point: Vector2, mask: int,
 		source, point, mask, exclusions)
 	query.collide_with_areas = false
 	query.hit_from_inside = true
-	var ignored: Array[RID] = exclusions.duplicate()
+	var ignored: Array[RID] = exclusions
 	for attempt: int in range(16):
 		var hit: Dictionary = world.direct_space_state.intersect_ray(query)
 		if hit.is_empty() or (is_instance_valid(target) and hit.get("collider") == target):
@@ -26,6 +26,8 @@ static func reaches(world: World2D, source: Vector2, point: Vector2, mask: int,
 				or not TileFluidFieldObstacles.contains_hit(point, hit):
 			return false
 		# Entering underpaint must not hide a second hard barrier on the same ray.
+		if attempt == 0:
+			ignored = exclusions.duplicate()
 		ignored.append(hit["rid"])
 		query.exclude = ignored
 	return false

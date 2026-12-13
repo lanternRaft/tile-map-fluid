@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surface scenarios · TileMapFluid</title>
+  <link rel="stylesheet" href="assets/intents.css">
+  <script defer src="assets/guide.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <strong>TileMapFluid</strong>
+        </div>
+        <nav aria-label="Surface capabilities">
+          <div class="nav-label">Capabilities</div>
+          <ul class="capabilities">
+            <li><a href="#floor-drying">Floor drying <span>6</span></a></li>
+            <li><a href="#surface-setup">Surface setup <span>7</span></a></li>
+            <li><a href="#floor-coverage">Floor coverage <span>11</span></a></li>
+            <li><a href="#floor-obstacles">Floor obstacles <span>4</span></a></li>
+            <li><a href="#floor-wetting">Floor wetting <span>8</span></a></li>
+            <li><a href="#floor-presentation">Floor presentation <span>7</span></a></li>
+            <li><a href="#floor-traction">Floor traction <span>3</span></a></li>
+            <li><a href="#surface-lifecycle">Surface lifecycle <span>7</span></a></li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+    <main>
+      <header class="page-header">
+        <h1>Surface scenarios</h1>
+        <p class="header-detail">53 illustrated scenarios across 8 capabilities · <a href="../glossary.html">Glossary</a></p>
+        <label class="find" hidden>
+          <span class="sr-only">Find a scenario</span>
+          <input id="find" type="search" placeholder="Find a scenario" autocomplete="off">
+        </label>
+        <span id="search-status" class="sr-only" role="status"></span>
+      </header>
+      <p id="no-results" class="no-results" hidden>No scenarios match this search.</p>
+
+      <section class="capability" id="floor-drying" aria-labelledby="floor-drying-heading">
+        <div class="section-heading">
+          <h2 id="floor-drying-heading">Floor drying</h2>
+          <span class="section-count">6 scenarios</span>
+        </div>
+        <div class="capability-intro">
+          <p>Wet tile floor dries as simulation time passes. Saturation ranges from <code>0.0</code> (dry) to <code>1.0</code> (fully saturated). The default drying time is <code>72</code> simulation seconds.</p>
+        </div>
+        <div class="scenario-slot" id="surface-00001-a-fully-saturated-floor-tile-dries">
+          <iframe
+            src="scenarios/floor-drying/a-fully-saturated-floor-tile-dries.html"
+            title="A fully saturated floor tile dries"
+            data-requirement="SURFACE-00001"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00001-dry-for-the-same-time-in-different-tick-sizes">
+          <iframe
+            src="scenarios/floor-drying/dry-for-the-same-time-in-different-tick-sizes.html"
+            title="Dry for the same time in different tick sizes"
+            data-requirement="SURFACE-00001"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00020-turn-drying-on-after-a-period-with-drying-disabled">
+          <iframe
+            src="scenarios/floor-drying/turn-drying-on-after-a-period-with-drying-disabled.html"
+            title="Turn drying on after a period with drying disabled"
+            data-requirement="SURFACE-00020"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00020-pause-automatic-drying-with-the-scene">
+          <iframe
+            src="scenarios/floor-drying/pause-automatic-drying-with-the-scene.html"
+            title="Pause automatic drying with the scene"
+            data-requirement="SURFACE-00020"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00021-rewet-a-tile-that-has-partly-dried">
+          <iframe
+            src="scenarios/floor-drying/rewet-a-tile-that-has-partly-dried.html"
+            title="Rewet a tile that has partly dried"
+            data-requirement="SURFACE-00021"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00022-read-the-midpoint-after-one-side-dries-out">
+          <iframe
+            src="scenarios/floor-drying/read-the-midpoint-after-one-side-dries-out.html"
+            title="Read the midpoint after one side dries out"
+            data-requirement="SURFACE-00022"
+            height="360"></iframe>
+        </div>
+      </section>
+      <section class="capability" id="surface-setup" aria-labelledby="surface-setup-heading">
+        <div class="section-heading">
+          <h2 id="surface-setup-heading">Surface setup</h2>
+          <span class="section-count">7 scenarios</span>
+        </div>
+        <div class="capability-intro">
+          <p><code>TileFluidSurface2D</code> attaches water behavior to one Godot <code>TileMapLayer</code>. The tile layer defines the floor&#x27;s position. The surface owns its water state and provides world-space operations for hosts, emitters, and wettable objects.</p>
+        </div>
+        <div class="scenario-slot" id="surface-00002-start-with-a-plain-tile-layer">
+          <iframe
+            src="scenarios/surface-setup/start-with-a-plain-tile-layer.html"
+            title="Start with a plain tile layer"
+            data-requirement="SURFACE-00002"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00002-use-an-authored-simulation-and-presenter">
+          <iframe
+            src="scenarios/surface-setup/use-an-authored-simulation-and-presenter.html"
+            title="Use an authored simulation and presenter"
+            data-requirement="SURFACE-00002"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00003-wet-one-of-two-overlapping-surfaces">
+          <iframe
+            src="scenarios/surface-setup/wet-one-of-two-overlapping-surfaces.html"
+            title="Wet one of two overlapping surfaces"
+            data-requirement="SURFACE-00003"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00004-query-a-tile-in-a-transformed-layer">
+          <iframe
+            src="scenarios/surface-setup/query-a-tile-in-a-transformed-layer.html"
+            title="Query a tile in a transformed layer"
+            data-requirement="SURFACE-00004"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00005-assign-another-surface-s-simulation">
+          <iframe
+            src="scenarios/surface-setup/assign-another-surface-s-simulation.html"
+            title="Assign another surface&#x27;s simulation"
+            data-requirement="SURFACE-00005"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00005-lose-the-assigned-layer-or-simulation">
+          <iframe
+            src="scenarios/surface-setup/lose-the-assigned-layer-or-simulation.html"
+            title="Lose the assigned layer or simulation"
+            data-requirement="SURFACE-00005"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00034-query-floor-water-through-a-custom-simulation">
+          <iframe
+            src="scenarios/surface-setup/query-floor-water-through-a-custom-simulation.html"
+            title="Query floor water through a custom simulation"
+            data-requirement="SURFACE-00034"
+            height="360"></iframe>
+        </div>
+      </section>
+      <section class="capability" id="floor-coverage" aria-labelledby="floor-coverage-heading">
+        <div class="section-heading">
+          <h2 id="floor-coverage-heading">Floor coverage</h2>
+          <span class="section-count">11 scenarios</span>
+        </div>
+        <div class="capability-intro">
+          <p>Floor coverage comes from the occupied, eligible tiles in the assigned layer. The surface uses each tile&#x27;s full cell area. Obstacles can remove parts of that area from the wettable floor.</p>
+          <p>By default the grid uses <code>32</code> layer-local pixels between samples, starts at the layer&#x27;s origin, and allows up to <code>65,536</code> covered cells. The default eligibility field is <code>receives_water</code>, with tiles eligible when that field is absent.</p>
+        </div>
+        <div class="scenario-slot" id="surface-00006-query-a-tile-edge-next-to-an-empty-cell">
+          <iframe
+            src="scenarios/floor-coverage/query-a-tile-edge-next-to-an-empty-cell.html"
+            title="Query a tile edge next to an empty cell"
+            data-requirement="SURFACE-00006"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00006-shift-or-flip-artwork-within-its-tile">
+          <iframe
+            src="scenarios/floor-coverage/shift-or-flip-artwork-within-its-tile.html"
+            title="Shift or flip artwork within its tile"
+            data-requirement="SURFACE-00006"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00007-switch-from-the-default-to-per-tile-eligibility">
+          <iframe
+            src="scenarios/floor-coverage/switch-from-the-default-to-per-tile-eligibility.html"
+            title="Switch from the default to per-tile eligibility"
+            data-requirement="SURFACE-00007"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00008-add-and-replace-tiles-beside-a-wet-tile">
+          <iframe
+            src="scenarios/floor-coverage/add-and-replace-tiles-beside-a-wet-tile.html"
+            title="Add and replace tiles beside a wet tile"
+            data-requirement="SURFACE-00008"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00009-change-the-tile-layout-to-isometric">
+          <iframe
+            src="scenarios/floor-coverage/change-the-tile-layout-to-isometric.html"
+            title="Change the tile layout to isometric"
+            data-requirement="SURFACE-00009"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00009-use-non-boolean-water-metadata">
+          <iframe
+            src="scenarios/floor-coverage/use-non-boolean-water-metadata.html"
+            title="Use non-boolean water metadata"
+            data-requirement="SURFACE-00009"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00010-keep-distant-floor-islands-sparse">
+          <iframe
+            src="scenarios/floor-coverage/keep-distant-floor-islands-sparse.html"
+            title="Keep distant floor islands sparse"
+            data-requirement="SURFACE-00010"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00010-recover-from-a-coverage-limit-failure">
+          <iframe
+            src="scenarios/floor-coverage/recover-from-a-coverage-limit-failure.html"
+            title="Recover from a coverage limit failure"
+            data-requirement="SURFACE-00010"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00011-change-the-sampling-grid-on-a-wet-floor">
+          <iframe
+            src="scenarios/floor-coverage/change-the-sampling-grid-on-a-wet-floor.html"
+            title="Change the sampling grid on a wet floor"
+            data-requirement="SURFACE-00011"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00033-query-the-same-local-floor-beside-a-much-larger-map">
+          <iframe
+            src="scenarios/floor-coverage/query-the-same-local-floor-beside-a-much-larger-map.html"
+            title="Query the same local floor beside a much larger map"
+            data-requirement="SURFACE-00033"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00033-repeatedly-wet-and-reclip-the-same-region">
+          <iframe
+            src="scenarios/floor-coverage/repeatedly-wet-and-reclip-the-same-region.html"
+            title="Repeatedly wet and reclip the same region"
+            data-requirement="SURFACE-00033"
+            height="360"></iframe>
+        </div>
+      </section>
+      <section class="capability" id="floor-obstacles" aria-labelledby="floor-obstacles-heading">
+        <div class="section-heading">
+          <h2 id="floor-obstacles-heading">Floor obstacles</h2>
+          <span class="section-count">4 scenarios</span>
+        </div>
+        <div class="capability-intro">
+          <p>Solid collision shapes can remove wettable floor under a wall and prevent water delivered from a source from reaching the other side. Collision masks control which bodies are considered. Changes to a door or other moving barrier take effect when its region is refreshed.</p>
+          <p>The surface checks physics layer <code>1</code> by default. A surface mask of <code>0</code> disables collision clipping. Water delivery from a source can use its own obstacle mask.</p>
+        </div>
+        <div class="scenario-slot" id="surface-00012-water-one-side-of-a-thin-wall">
+          <iframe
+            src="scenarios/floor-obstacles/water-one-side-of-a-thin-wall.html"
+            title="Water one side of a thin wall"
+            data-requirement="SURFACE-00012"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00012-encounter-a-collider-shape-the-surface-cannot-clip">
+          <iframe
+            src="scenarios/floor-obstacles/encounter-a-collider-shape-the-surface-cannot-clip.html"
+            title="Encounter a collider shape the surface cannot clip"
+            data-requirement="SURFACE-00012"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00013-reach-under-a-body-without-passing-through-it">
+          <iframe
+            src="scenarios/floor-obstacles/reach-under-a-body-without-passing-through-it.html"
+            title="Reach under a body without passing through it"
+            data-requirement="SURFACE-00013"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00014-close-and-reopen-a-door-on-wet-floor">
+          <iframe
+            src="scenarios/floor-obstacles/close-and-reopen-a-door-on-wet-floor.html"
+            title="Close and reopen a door on wet floor"
+            data-requirement="SURFACE-00014"
+            height="360"></iframe>
+        </div>
+      </section>
+      <section class="capability" id="floor-wetting" aria-labelledby="floor-wetting-heading">
+        <div class="section-heading">
+          <h2 id="floor-wetting-heading">Floor wetting</h2>
+          <span class="section-count">8 scenarios</span>
+        </div>
+        <div class="capability-intro">
+          <p>A host can <a href="../glossary.html#deposit">deposit</a> water at a point, <a href="../glossary.html#stamp">stamp</a> it over a footprint, or <a href="../glossary.html#splash">splash</a> it outward from a point. Each <a href="../glossary.html#dose">dose</a> is measured in saturation units. The surface stores the result and reports saturation at a world point.</p>
+          <p>The surface&#x27;s default initial and maximum splash radii are <code>22</code> and <code>32</code> layer-local pixels.</p>
+        </div>
+        <div class="scenario-slot" id="surface-00015-add-repeated-doses-at-one-point">
+          <iframe
+            src="scenarios/floor-wetting/add-repeated-doses-at-one-point.html"
+            title="Add repeated doses at one point"
+            data-requirement="SURFACE-00015"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00016-try-to-deposit-outside-the-floor-or-with-invalid-input">
+          <iframe
+            src="scenarios/floor-wetting/try-to-deposit-outside-the-floor-or-with-invalid-input.html"
+            title="Try to deposit outside the floor or with invalid input"
+            data-requirement="SURFACE-00016"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00017-stamp-a-small-overlapping-footprint-between-samples">
+          <iframe
+            src="scenarios/floor-wetting/stamp-a-small-overlapping-footprint-between-samples.html"
+            title="Stamp a small overlapping footprint between samples"
+            data-requirement="SURFACE-00017"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00017-enlarge-the-footprint-while-keeping-the-same-dose">
+          <iframe
+            src="scenarios/floor-wetting/enlarge-the-footprint-while-keeping-the-same-dose.html"
+            title="Enlarge the footprint while keeping the same dose"
+            data-requirement="SURFACE-00017"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00018-splash-the-same-dose-on-a-dry-and-a-wet-center">
+          <iframe
+            src="scenarios/floor-wetting/splash-the-same-dose-on-a-dry-and-a-wet-center.html"
+            title="Splash the same dose on a dry and a wet center"
+            data-requirement="SURFACE-00018"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00019-read-a-wet-tile-next-to-connected-dry-floor">
+          <iframe
+            src="scenarios/floor-wetting/read-a-wet-tile-next-to-connected-dry-floor.html"
+            title="Read a wet tile next to connected dry floor"
+            data-requirement="SURFACE-00019"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00036-discover-a-receiver-beside-a-narrow-spray">
+          <iframe
+            src="scenarios/floor-wetting/discover-a-receiver-beside-a-narrow-spray.html"
+            title="Discover a receiver beside a narrow spray"
+            data-requirement="SURFACE-00036"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00037-control-a-spray-between-physics-ticks">
+          <iframe
+            src="scenarios/floor-wetting/control-a-spray-between-physics-ticks.html"
+            title="Control a spray between physics ticks"
+            data-requirement="SURFACE-00037"
+            height="360"></iframe>
+        </div>
+      </section>
+      <section class="capability" id="floor-presentation" aria-labelledby="floor-presentation-heading">
+        <div class="section-heading">
+          <h2 id="floor-presentation-heading">Floor presentation</h2>
+          <span class="section-count">7 scenarios</span>
+        </div>
+        <div class="capability-intro">
+          <p>Floor water is drawn over the authored floor artwork. The built-in presenter uses the grid surface&#x27;s current saturation and shapes the visible water to the wettable floor. Hosts can configure the texture, tint, and refresh interval, or refresh manually.</p>
+        </div>
+        <div class="scenario-slot" id="surface-00023-render-water-beside-a-wall-while-the-floor-dries">
+          <iframe
+            src="scenarios/floor-presentation/render-water-beside-a-wall-while-the-floor-dries.html"
+            title="Render water beside a wall while the floor dries"
+            data-requirement="SURFACE-00023"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00024-draw-wet-floor-among-y-sorted-objects">
+          <iframe
+            src="scenarios/floor-presentation/draw-wet-floor-among-y-sorted-objects.html"
+            title="Draw wet floor among Y-sorted objects"
+            data-requirement="SURFACE-00024"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00024-transform-the-tile-layer-independently-of-the-presenter">
+          <iframe
+            src="scenarios/floor-presentation/transform-the-tile-layer-independently-of-the-presenter.html"
+            title="Transform the tile layer independently of the presenter"
+            data-requirement="SURFACE-00024"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00024-group-rows-in-a-single-drawing-layer">
+          <iframe
+            src="scenarios/floor-presentation/group-rows-in-a-single-drawing-layer.html"
+            title="Group rows in a single drawing layer"
+            data-requirement="SURFACE-00024"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00025-change-the-tint-of-an-already-wet-floor">
+          <iframe
+            src="scenarios/floor-presentation/change-the-tint-of-an-already-wet-floor.html"
+            title="Change the tint of an already wet floor"
+            data-requirement="SURFACE-00025"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00026-dry-and-rewet-without-rebuilding-floor-geometry">
+          <iframe
+            src="scenarios/floor-presentation/dry-and-rewet-without-rebuilding-floor-geometry.html"
+            title="Dry and rewet without rebuilding floor geometry"
+            data-requirement="SURFACE-00026"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00026-refresh-an-edited-region-beside-a-distant-render-band">
+          <iframe
+            src="scenarios/floor-presentation/refresh-an-edited-region-beside-a-distant-render-band.html"
+            title="Refresh an edited region beside a distant render band"
+            data-requirement="SURFACE-00026"
+            height="360"></iframe>
+        </div>
+      </section>
+      <section class="capability" id="floor-traction" aria-labelledby="floor-traction-heading">
+        <div class="section-heading">
+          <h2 id="floor-traction-heading">Floor traction</h2>
+          <span class="section-count">3 scenarios</span>
+        </div>
+        <div class="capability-intro">
+          <p>A surface can expose a damping multiplier so hosts and opted-in rigid bodies can respond to wet ground. The response uses the saturation at the ground contact, independent of the object&#x27;s retained wetness.</p>
+          <p>Traction is disabled by default. When enabled with default settings, fully wet ground uses <code>0.25</code> of the body&#x27;s dry linear damping. Rotation is affected only when enabled separately.</p>
+        </div>
+        <div class="scenario-slot" id="surface-00027-read-damping-for-dry-half-wet-and-fully-wet-contacts">
+          <iframe
+            src="scenarios/floor-traction/read-damping-for-dry-half-wet-and-fully-wet-contacts.html"
+            title="Read damping for dry, half-wet, and fully wet contacts"
+            data-requirement="SURFACE-00027"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00028-enter-wet-contact-and-then-lift-the-body">
+          <iframe
+            src="scenarios/floor-traction/enter-wet-contact-and-then-lift-the-body.html"
+            title="Enter wet contact and then lift the body"
+            data-requirement="SURFACE-00028"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00035-absorb-water-from-fully-saturated-floor">
+          <iframe
+            src="scenarios/floor-traction/absorb-water-from-fully-saturated-floor.html"
+            title="Absorb water from fully saturated floor"
+            data-requirement="SURFACE-00035"
+            height="360"></iframe>
+        </div>
+      </section>
+      <section class="capability" id="surface-lifecycle" aria-labelledby="surface-lifecycle-heading">
+        <div class="section-heading">
+          <h2 id="surface-lifecycle-heading">Surface lifecycle</h2>
+          <span class="section-count">7 scenarios</span>
+        </div>
+        <div class="capability-intro">
+          <p>Hosts can use a surface immediately or prepare it in steps. The lifecycle component can collect obstacle changes until physics has registered them. Surface and presentation resources follow the lifetime of the scene that owns them.</p>
+          <p>The reusable <code>wet_surface.tscn</code> scene provides a surface with a lifecycle. Hosts can opt into staged setup before the surface enters the scene and can anchor its grid to the top-left corner of the initial floor coverage instead of using the configured grid origin.</p>
+        </div>
+        <div class="scenario-slot" id="surface-00029-edit-a-tile-and-then-deposit-water">
+          <iframe
+            src="scenarios/surface-lifecycle/edit-a-tile-and-then-deposit-water.html"
+            title="Edit a tile and then deposit water"
+            data-requirement="SURFACE-00029"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00030-prepare-a-surface-in-steps-and-compare-it-with-immediate-setup">
+          <iframe
+            src="scenarios/surface-lifecycle/prepare-a-surface-in-steps-and-compare-it-with-immediate-setup.html"
+            title="Prepare a surface in steps and compare it with immediate setup"
+            data-requirement="SURFACE-00030"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00030-hold-automatic-drying-during-preparation">
+          <iframe
+            src="scenarios/surface-lifecycle/hold-automatic-drying-during-preparation.html"
+            title="Hold automatic drying during preparation"
+            data-requirement="SURFACE-00030"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00031-queue-several-changes-to-a-doorway">
+          <iframe
+            src="scenarios/surface-lifecycle/queue-several-changes-to-a-doorway.html"
+            title="Queue several changes to a doorway"
+            data-requirement="SURFACE-00031"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00032-rebuild-a-wet-surface">
+          <iframe
+            src="scenarios/surface-lifecycle/rebuild-a-wet-surface.html"
+            title="Rebuild a wet surface"
+            data-requirement="SURFACE-00032"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00032-remove-and-reattach-the-surface">
+          <iframe
+            src="scenarios/surface-lifecycle/remove-and-reattach-the-surface.html"
+            title="Remove and reattach the surface"
+            data-requirement="SURFACE-00032"
+            height="360"></iframe>
+        </div>
+        <div class="scenario-slot" id="surface-00030-stage-a-floor-without-wiring-a-lifecycle">
+          <iframe
+            src="scenarios/surface-lifecycle/stage-a-floor-without-wiring-a-lifecycle.html"
+            title="Stage a floor without wiring a lifecycle"
+            data-requirement="SURFACE-00030"
+            height="360"></iframe>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

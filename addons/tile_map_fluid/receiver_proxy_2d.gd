@@ -15,6 +15,7 @@ var _pending_frame: int = -1
 
 
 func _enter_tree() -> void:
+	set_physics_process(true)
 	_pending_frame = Engine.get_physics_frames()
 	add_to_group(PENDING_GROUP)
 
@@ -37,6 +38,10 @@ func _physics_process(_delta: float) -> void:
 	synchronize()
 	if Engine.get_physics_frames() > _pending_frame + 1:
 		remove_from_group(PENDING_GROUP)
+		# Simple proxies follow receiver transform notifications. Independent markers
+		# and shape resources can change without moving the receiver.
+		if not is_instance_valid(receiver.direct_point) and not is_instance_valid(receiver.footprint):
+			set_physics_process(false)
 
 
 ## Update broad bounds after receiver transforms, direct-marker movement or contact changes.
@@ -55,6 +60,7 @@ func synchronize() -> void:
 	_bounds = bounds
 	_rectangle.size = bounds.size
 	global_transform = Transform2D(0.0, bounds.get_center())
+	set_physics_process(true)
 	_pending_frame = Engine.get_physics_frames()
 	add_to_group(PENDING_GROUP)
 

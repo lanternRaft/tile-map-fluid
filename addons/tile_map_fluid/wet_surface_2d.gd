@@ -8,19 +8,11 @@ signal changed
 ## Coverage changed in WORLD coordinates; empty bounds mean a full refresh.
 signal coverage_changed(world_bounds: Rect2)
 
-## Vanilla layer defining field coordinates; the component's own offset does not move the field.
+## Defaults to the direct TileMapLayer parent on entry. The layer defines field coordinates.
 @export var tile_layer: TileMapLayer:
 	set(value):
 		if tile_layer != value:
 			tile_layer = value
-			_sampling_valid = false
-			_dirty = true
-			_contact_revision += 1
-## Dedicated child backend; use TileFluidGridSimulation for the reusable clipped field.
-@export var simulation: TileFluidSurfaceSimulation:
-	set(value):
-		if simulation != value:
-			simulation = value
 			_sampling_valid = false
 			_dirty = true
 			_contact_revision += 1
@@ -32,24 +24,40 @@ signal coverage_changed(world_bounds: Rect2)
 			_sampling_valid = false
 			_dirty = true
 			_contact_revision += 1
-## Optional ancestor owning receivers that automatically discover this surface.
-@export var contact_scope: Node
-## Optional preparation/batching node; omit for the basic immediate surface lifecycle.
-@export var lifecycle: TileFluidSurfaceLifecycle
 ## Floor artwork and upload cadence for the automatically owned renderer.
 @export var appearance: TileFluidSurfaceAppearance = TileFluidSurfaceAppearance.new()
-## Internal renderer; explicit assignments remain supported for existing scenes.
-@export_storage var presentation: TileFluidSurfacePresentation
+## Create a staged lifecycle on startup. Explicit lifecycle assignments own their staging policy.
+@export var staged_initialization: bool = false
+
+@export_group("Traction")
 ## Enable this surface's floor-drag response for contacting rigid bodies.
 @export var traction_enabled: bool = false
 ## Fraction of normal floor damping at full saturation.
 @export_range(0.0, 1.0, 0.01) var wet_drag_multiplier: float = 0.25
 ## Apply the same response to angular damping as well as linear damping.
 @export var traction_affects_rotation: bool = false
+
+@export_group("Splash")
 ## Dry-floor splash radius in layer-local pixels.
 @export_range(1.0, 128.0, 1.0) var splash_initial_radius: float = 22.0
 ## Saturated-floor splash radius in layer-local pixels.
 @export_range(1.0, 128.0, 1.0) var splash_maximum_radius: float = 32.0
+
+@export_group("Advanced")
+## Dedicated child backend; use TileFluidGridSimulation for the reusable clipped field.
+@export var simulation: TileFluidSurfaceSimulation:
+	set(value):
+		if simulation != value:
+			simulation = value
+			_sampling_valid = false
+			_dirty = true
+			_contact_revision += 1
+## Optional ancestor owning receivers that automatically discover this surface.
+@export var contact_scope: Node
+## Optional preparation/batching node; omit for the basic immediate surface lifecycle.
+@export var lifecycle: TileFluidSurfaceLifecycle
+## Internal renderer; explicit assignments remain supported for existing scenes.
+@export_storage var presentation: TileFluidSurfacePresentation
 
 var _coverage: TileFluidSurfaceCoverage = TileFluidSurfaceCoverage.new()
 var _binding: TileFluidSurfaceBinding = TileFluidSurfaceBinding.new()
@@ -62,6 +70,8 @@ var _pose: Transform2D
 
 
 func _enter_tree() -> void:
+	if tile_layer == null and get_parent() is TileMapLayer:
+		tile_layer = get_parent() as TileMapLayer
 	_sampling_valid = false
 	add_to_group(&"wet_surfaces")
 	_dirty = true
@@ -73,8 +83,16 @@ func _ready() -> void:
 		simulation = TileFluidGridSimulation.new()
 		simulation.name = "Simulation"
 		add_child(simulation)
+	if lifecycle == null and staged_initialization:
+		lifecycle = TileFluidSurfaceLifecycle.new()
+		lifecycle.name = "Lifecycle"
+		lifecycle.surface = self
+		lifecycle.staged = true
+		add_child(lifecycle)
 	_ensure_presentation.call_deferred()
 	if lifecycle != null:
+		if lifecycle.surface == null:
+			lifecycle.surface = self
 		lifecycle.initialize()
 	else:
 		refresh_coverage()
@@ -251,6 +269,7 @@ func _ensure_presentation() -> void:
 		presentation.name = "Presentation"
 		presentation.surface = self
 		presentation.appearance = appearance
+		presentation.automatic_updates = lifecycle == null or not lifecycle.staged
 		# Mesh anchors must share the objects' sorting band, outside the dry floor's Z band.
 		var ancestor: Node = get_parent()
 		while ancestor is Node2D:
@@ -316,3 +335,19 @@ func _sample_contact(world_point: Vector2, contact: TileFluidPreparedContact) ->
 		if _coverage.contains(local):
 			grid.prepare_contact(local, contact)
 	return grid._sample_contact_validated(contact)
+
+
+## A splash can reach across a hole inside the envelope. Only its center sample
+## requires coverage. Revalidate after each synchronous change callback.
+func _spray_splash(grid: TileFluidGridSimulation, point: Vector2, dose: float,
+		spray: TileFluidSpraySettings) -> void:
+	if not validation_error().is_empty() or simulation != grid or not point.is_finite():
+		return
+	var local := tile_layer.to_local(point)
+	if not _coverage.bounds.has_point(local):
+		return
+	var wet := grid.sample(local) if _coverage.contains(local) else 0.0
+	wet = clampf(wet, 0.0, 1.0) if is_finite(wet) else 0.0
+	var saturation := clampf(wet + dose, 0.0, 1.0)
+	grid.splash(local, dose, lerpf(spray.initial_radius, spray.maximum_radius, saturation),
+		spray.obstacle_mask)

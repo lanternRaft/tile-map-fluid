@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dry for the same time in different tick sizes · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00001-dry-for-the-same-time-in-different-tick-sizes">All surface scenarios</a>
+    <span>Floor drying</span>
+  </nav>
+
+  <article class="scenario" id="surface-00001-dry-for-the-same-time-in-different-tick-sizes">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00001 · Floor drying</span>
+      <a class="open-scenario" href="dry-for-the-same-time-in-different-tick-sizes.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Dry for the same time in different tick sizes</h1>
+
+    <p class="requirement">
+      <strong>Dry wet floor at a steady rate.</strong>
+      On the built-in grid, uniformly wet floor SHALL lose saturation at a rate of one divided by the drying time per simulation second, down to zero.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Prepare two identical floors with an unobstructed 32 × 32 tile on a 32 px grid. Disable automatic physics processing, set the drying time to <code>2.0</code> seconds, and deposit <code>1.0</code> at the center of each.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Advance one simulation by <code>1.0</code> second in one step and the other by <code>1/120</code> second in each of 120 steps. Add no water during either run.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Each center reads <code>0.5</code> within <code>0.0001</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Dry for the same time in different tick sizes">
+      <div class="frame">
+        <div class="frame-title">One step</div>
+        <div class="meters">
+          <div class="meter">
+            <span>Elapsed</span>
+            <i aria-hidden="true" style="--fill:100.000%">
+            </i>
+            <strong>1 × 1 s</strong>
+          </div>
+          <div class="meter">
+            <span>Saturation</span>
+            <i aria-hidden="true" style="--fill:50.000%">
+            </i>
+            <strong>0.50</strong>
+          </div>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">120 steps</div>
+        <div class="meters">
+          <div class="meter">
+            <span>Elapsed</span>
+            <i aria-hidden="true" style="--fill:100.000%">
+            </i>
+            <strong>120 × 1/120 s</strong>
+          </div>
+          <div class="meter">
+            <span>Saturation</span>
+            <i aria-hidden="true" style="--fill:50.000%">
+            </i>
+            <strong>0.50</strong>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_evaporation_is_partition_invariant_and_does_not_edit_shared_tile_data</code> checks both clock partitions.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00001"
+title = "Dry for the same time in different tick sizes"
+implementation = [
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+  "addons/tile_map_fluid/wet_field_wetness.gd",
+]
+tests = [
+  "tests/test_wetness_invariants.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

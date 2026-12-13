@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prepare a surface in steps and compare it with immediate setup · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00030-prepare-a-surface-in-steps-and-compare-it-with-immediate-setup">All surface scenarios</a>
+    <span>Surface lifecycle</span>
+  </nav>
+
+  <article class="scenario" id="surface-00030-prepare-a-surface-in-steps-and-compare-it-with-immediate-setup">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00030 · Surface lifecycle</span>
+      <a class="open-scenario" href="prepare-a-surface-in-steps-and-compare-it-with-immediate-setup.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Prepare a surface in steps and compare it with immediate setup</h1>
+
+    <p class="requirement">
+      <strong>Prepare a surface in stages.</strong>
+      A staged grid surface SHALL let the host prepare coverage a row at a time and keep automatic drying suspended until preparation finishes.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Instantiate two copies of <code>wet_surface.tscn</code> with tiles at <code>(0, 0)</code> and <code>(0, 1)</code>, grid spacing 32 px and origin <code>(0, 0)</code>. Disable drying and clipping. Set <code>lifecycle.staged = true</code> on B before adding it to the tree.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>On B, call <code>advance_initialization()</code> once to initialize the empty grid. Then call it once for each of the two rows and again to observe completion.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The first call returns <code>false</code> and the grid has zero covered cells. The next two calls each add one row and return <code>false</code>. The fourth returns <code>true</code> and clears staged mode.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Deposit <code>0.5</code> into both centers, <code>(16, 16)</code> and <code>(16, 48)</code>, on each completed surface.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Both surfaces have two covered grid cells, reject a dose at empty point <code>(48, 16)</code>, and accept the covered doses. Their two center readings match at <code>0.5</code> and <code>0.5</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Prepare a surface in steps and compare it with immediate setup">
+      <div class="frame">
+        <div class="frame-title">Immediate</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile enabled">Row 0</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile enabled">Row 1</span>
+          </div>
+        </div>
+        <div class="frame-note">Both rows ready at startup</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Staged calls</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">1 · empty</span>
+            <span class="tile">2 · row 0</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile">3 · row 1</span>
+            <span class="tile">4 · complete</span>
+          </div>
+        </div>
+        <div class="frame-note">Both grids accept the same doses after completion</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_staged_surface_matches_immediate_and_has_no_automatic_clock</code> checks empty initial grid and post-completion parity. The exact calls per row are explicit verification steps here.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00030"
+title = "Prepare a surface in steps and compare it with immediate setup"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_lifecycle.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+  "addons/tile_map_fluid/wet_surface.tscn",
+]
+tests = [
+  "tests/test_surface_configuration.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

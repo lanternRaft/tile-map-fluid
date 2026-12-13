@@ -37,8 +37,7 @@ func set_active(enabled: bool) -> void:
 
 ## Rate is saturation/second at each contact, independent of Area shape count or sample density.
 func advance(delta: float) -> void:
-	if active and is_finite(delta) and delta > 0.0 and settings != null \
-			and settings.validation_error().is_empty():
+	if active and is_finite(delta) and delta > 0.0 and settings != null:
 		emit_dose(settings.rate * delta)
 
 

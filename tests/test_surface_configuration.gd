@@ -98,3 +98,52 @@ func _surface(staged: bool) -> TileFluidSurface2D:
 	surface.settings.obstacle_mask = 0
 	add_child(surface)
 	return surface
+
+
+func test_parent_layer_and_optional_staged_startup() -> void:
+	var fixture: Node2D = load("res://tests/fixtures/wetness_simulation.tscn").instantiate()
+	for staged: bool in [false, true]:
+		var layer := track(TileMapLayer.new()) as TileMapLayer
+		layer.tile_set = fixture.get_node("Layer").tile_set
+		layer.set_cell(Vector2i.ZERO, 0, Vector2i.ZERO)
+		var surface := TileFluidSurface2D.new()
+		surface.staged_initialization = staged
+		surface.settings.obstacle_mask = 0
+		surface.settings.dry_seconds = 0
+		layer.add_child(surface)
+		add_child(layer)
+		await frames(2)
+		check(surface.tile_layer == layer)
+		check(surface.presentation.appearance == surface.appearance)
+		var grid := surface.simulation as TileFluidGridSimulation
+		if staged:
+			check(surface.lifecycle.surface == surface)
+			check(surface.lifecycle.presentation == surface.presentation)
+			check(not surface.presentation.automatic_updates)
+			check(grid.cell_count == 0)
+			check(not surface.lifecycle.advance_initialization())
+			check(not surface.lifecycle.advance_initialization())
+			check(surface.lifecycle.advance_initialization())
+		else:
+			check(surface.lifecycle == null)
+		check(surface.presentation.automatic_updates)
+		check(grid.cell_count == 1)
+		check(grid.cell_patches(Vector2i.ZERO)[0].rectangular)
+		check(surface.deposit(Vector2(16, 16), 0.4))
+		check(is_equal_approx(surface.saturation_at(Vector2(16, 16)), 0.4))
+	fixture.free()
+
+
+func test_explicit_layer_and_lifecycle_take_precedence() -> void:
+	var fixture := track(load("res://tests/fixtures/wetness_simulation.tscn").instantiate()) as Node2D
+	var surface: TileFluidSurface2D = fixture.get_node("Layer/Surface")
+	var other: TileMapLayer = fixture.get_node("OtherLayer")
+	surface.tile_layer = other
+	surface.staged_initialization = true
+	var lifecycle := TileFluidSurfaceLifecycle.new()
+	surface.add_child(lifecycle)
+	surface.lifecycle = lifecycle
+	add_child(fixture)
+	check(surface.tile_layer == other)
+	check(surface.lifecycle == lifecycle and lifecycle.surface == surface)
+	check(not lifecycle.staged)

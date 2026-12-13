@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Query floor water through a custom simulation · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00034-query-floor-water-through-a-custom-simulation">All surface scenarios</a>
+    <span>Surface setup</span>
+  </nav>
+
+  <article class="scenario" id="surface-00034-query-floor-water-through-a-custom-simulation">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00034 · Surface setup</span>
+      <a class="open-scenario" href="query-floor-water-through-a-custom-simulation.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Query floor water through a custom simulation</h1>
+
+    <p class="requirement">
+      <strong>Allow a host to supply a simulation.</strong>
+      A surface SHALL pass layer-local geometry and point coordinates to its custom simulation and expose finite saturation in the range zero to one.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Put a 32 × 32 tile at cell <code>(0, 0)</code> and translate the layer by <code>(100, 40)</code>. Assign a dedicated custom simulation that records its configured floor polygon, pose, and the arguments to <code>deposit</code> and <code>sample</code>. Make its deposit return <code>true</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Deposit <code>0.4</code> at world point <code>(116, 56)</code>, then query it repeatedly while the backend returns <code>0.7</code>, <code>1.2</code>, <code>-0.1</code>, and <code>NaN</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The backend sees a polygon from <code>(0, 0)</code> to <code>(32, 32)</code>, the layer pose, and point <code>(16, 16)</code> for both operations. The deposit returns <code>true</code> and the public readings are <code>0.7</code>, <code>1.0</code>, <code>0.0</code>, and <code>0.0</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Query floor water through a custom simulation">
+      <div class="frame">
+        <div class="frame-title">Point conversion</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">World (116, 56)</span>
+            <span class="tile">↦</span>
+            <span class="tile">Local (16, 16)</span>
+          </div>
+        </div>
+        <div class="frame-note">Layer translation (100, 40)</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Backend → public</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">0.7 → 0.7</span>
+            <span class="tile">1.2 → 1.0</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile">-0.1 → 0.0</span>
+            <span class="tile">NaN → 0.0</span>
+          </div>
+        </div>
+        <div class="frame-note">Public saturation is finite and bounded</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_wetness_contracts.gd</code> uses a custom fixed-point backend on transformed floor. <code>test_stock_grid_prepares_and_custom_grid_overrides_keep_public_sampling</code> checks an override. The out-of-range and non-finite backend returns require a probe.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00034"
+title = "Query floor water through a custom simulation"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_simulation.gd",
+  "addons/tile_map_fluid/wet_surface_water.gd",
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+]
+tests = [
+  "tests/test_wetness_contracts.gd",
+  "tests/test_prepared_contacts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

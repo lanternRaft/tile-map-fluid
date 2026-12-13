@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enlarge the footprint while keeping the same dose · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00017-enlarge-the-footprint-while-keeping-the-same-dose">All surface scenarios</a>
+    <span>Floor wetting</span>
+  </nav>
+
+  <article class="scenario" id="surface-00017-enlarge-the-footprint-while-keeping-the-same-dose">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00017 · Floor wetting</span>
+      <a class="open-scenario" href="enlarge-the-footprint-while-keeping-the-same-dose.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Enlarge the footprint while keeping the same dose</h1>
+
+    <p class="requirement">
+      <strong>Apply one dose per footprint sample.</strong>
+      A footprint SHALL dose each affected floor sample once across all enabled shapes, including by wetting an intersected patch when none of its samples lie inside the footprint.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Prepare two identical surfaces, each with two 32 × 32 tiles at cells <code>(0, 0)</code> and <code>(2, 0)</code>, a 32 px grid, and no drying or obstacles. Both circles are centered at <code>(16, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Stamp <code>0.25</code> on each dry surface, with circle radius <code>2</code> on A and <code>84</code> on B. Use the center as the source and mask <code>0</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Both stamps succeed and both near centers read <code>0.25</code>. The distant center <code>(80, 16)</code> reads <code>0.0</code> on A and <code>0.25</code> on B.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Enlarge the footprint while keeping the same dose">
+      <div class="frame">
+        <div class="frame-title">Radius 2 px</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:25%">0.25</span>
+            <span class="tile empty">Gap</span>
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Centers at x = 16 and 80</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Radius 84 px</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:25%">0.25</span>
+            <span class="tile empty">Gap</span>
+            <span class="tile water" style="--water:25%">0.25</span>
+          </div>
+        </div>
+        <div class="frame-note">Same dose at both covered centers</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_footprint_area_does_not_multiply_receiver_or_floor_dose</code> checks equal center doses. <code>test_large_footprint_over_distant_islands</code> covers sparse selection. The exact far-center comparison uses this manual setup.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00017"
+title = "Enlarge the footprint while keeping the same dose"
+implementation = [
+  "addons/tile_map_fluid/wet_grid_stamp.gd",
+  "addons/tile_map_fluid/wet_stamp_footprint.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = [
+  "tests/test_wetness_invariants.gd",
+  "tests/test_bounded_stamp.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

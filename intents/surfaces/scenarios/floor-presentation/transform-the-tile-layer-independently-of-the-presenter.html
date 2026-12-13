@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transform the tile layer independently of the presenter · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00024-transform-the-tile-layer-independently-of-the-presenter">All surface scenarios</a>
+    <span>Floor presentation</span>
+  </nav>
+
+  <article class="scenario" id="surface-00024-transform-the-tile-layer-independently-of-the-presenter">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00024 · Floor presentation</span>
+      <a class="open-scenario" href="transform-the-tile-layer-independently-of-the-presenter.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Transform the tile layer independently of the presenter</h1>
+
+    <p class="requirement">
+      <strong>Respect floor transforms and draw order.</strong>
+      The default presenter SHALL align water to the tile layer and place its rows in the nearest Y-sorted ancestor when present so hosts can sort water alongside objects above the authored floor.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use an unobstructed tile at cell <code>(0, 0)</code> on a 32 px grid with a zero origin. Wake the presenter with a deposit of <code>0.75</code> at the tile center and disable drying.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Give the tile layer translation <code>(120, 80)</code>, rotation <code>0.2</code> radians, and scale <code>(1.4, 0.8)</code>. Independently rotate the presenter by <code>0.4</code> radians and translate it by <code>(20, 40)</code>. Call <code>presentation.refresh()</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The row at local anchor <code>(0, 0)</code> has the layer’s global transform. The overlay stays on the tile around its transformed center and follows the layer’s rotation and scale.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Transform the tile layer independently of the presenter">
+      <div class="frame">
+        <div class="frame-title">Before transforms</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:75%">Tile and overlay</span>
+          </div>
+        </div>
+        <div class="frame-note">Common center (16, 16)</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After separate transforms</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile artwork">Layer pose</span>
+            <span class="tile">↦</span>
+            <span class="tile water" style="--water:75%">Tile and overlay</span>
+          </div>
+        </div>
+        <div class="frame-note">Overlay uses the tile layer’s pose</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_presentation_transform_rebinding_and_removal</code> compares the row’s transform to the layer’s transform using these values. It checks transform equality without a rendered pixel comparison.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00024"
+title = "Transform the tile layer independently of the presenter"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+  "addons/tile_map_fluid/wet_surface_batches.gd",
+]
+tests = [
+  "tests/test_wetness_presentation.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

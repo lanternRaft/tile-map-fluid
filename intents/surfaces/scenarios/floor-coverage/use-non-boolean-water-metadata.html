@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use non-boolean water metadata · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00009-use-non-boolean-water-metadata">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00009-use-non-boolean-water-metadata">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00009 · Floor coverage</span>
+      <a class="open-scenario" href="use-non-boolean-water-metadata.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Use non-boolean water metadata</h1>
+
+    <p class="requirement">
+      <strong>Reject unsupported floor coverage.</strong>
+      An unsupported tile layout, scene tile, non-boolean eligibility field, or invalid layer transform SHALL make coverage unavailable and produce a configuration error.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use one eligible 32 × 32 atlas tile on a stock grid. Leave <code>receives_water_key</code> at <code>receives_water</code> and verify that the center <code>(16, 16)</code> is covered before defining that field.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Add a TileSet custom-data layer with that name and set its type to Float. Call <code>refresh_coverage()</code> and try a <code>1.0</code> deposit at the center.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Refresh returns <code>false</code>, the error says the field must be boolean, and the deposit returns <code>false</code>. The center is uncovered and reads <code>0.0</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Use non-boolean water metadata">
+      <div class="frame">
+        <div class="frame-title">Tile metadata</div>
+        <div class="flow">
+          <span class="flow-node">receives_water</span>
+          <span class="flow-arrow" aria-hidden="true">›</span>
+          <span class="flow-node">Number</span>
+          <span class="flow-arrow" aria-hidden="true">›</span>
+          <span class="flow-node blocked">× Expected boolean</span>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Attempted deposit</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile blocked">Rejected</span>
+          </div>
+        </div>
+        <div class="frame-note">Coverage refresh fails</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_metadata_defaults_and_boolean_opt_in</code> checks refresh failure, the boolean error, and deposit rejection.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00009"
+title = "Use non-boolean water metadata"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_coverage.gd",
+  "addons/tile_map_fluid/wet_surface_settings.gd",
+]
+tests = [
+  "tests/test_wetness_coverage_contracts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

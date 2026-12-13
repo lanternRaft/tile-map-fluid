@@ -3,13 +3,16 @@ extends RefCounted
 ## Shared cone and contact probes for direct water and host plant-care targeting.
 
 
+const MIN_HALF_WIDTH := 8.0
+
+
 ## Radial reach clips the widening cone; the outlet has a minimum half-width.
 static func contains(point: Vector2, origin: Vector2, facing: Vector2,
 		reach: float, spread: float) -> bool:
 	var offset: Vector2 = point - origin
 	var forward: float = offset.dot(facing)
 	return forward >= 0.0 and offset.length() <= reach \
-		and absf(offset.cross(facing)) <= maxf(8.0, forward * tan(deg_to_rad(spread)))
+		and absf(offset.cross(facing)) <= maxf(MIN_HALF_WIDTH, forward * tan(deg_to_rad(spread)))
 
 
 ## Preserve the game's ray contract: the receiving body may be the final hit.
@@ -17,6 +20,8 @@ static func reaches(world: World2D, point: Vector2, origin: Vector2, facing: Vec
 		reach: float, spread: float, mask: int, target: CollisionObject2D = null) -> bool:
 	if not contains(point, origin, facing, reach, spread):
 		return false
+	if mask == 0:
+		return true
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(origin, point, mask)
 	query.hit_from_inside = true
 	var hit: Dictionary = world.direct_space_state.intersect_ray(query)

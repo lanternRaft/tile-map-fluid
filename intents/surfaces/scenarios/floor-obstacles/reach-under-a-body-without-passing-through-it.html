@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reach under a body without passing through it · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00013-reach-under-a-body-without-passing-through-it">All surface scenarios</a>
+    <span>Floor obstacles</span>
+  </nav>
+
+  <article class="scenario" id="surface-00013-reach-under-a-body-without-passing-through-it">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00013 · Floor obstacles</span>
+      <a class="open-scenario" href="reach-under-a-body-without-passing-through-it.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Reach under a body without passing through it</h1>
+
+    <p class="requirement">
+      <strong>Support floor water beneath selected bodies.</strong>
+      A solid body marked <code>water_underpaint</code> SHALL leave supporting floor wettable and allow water rays ending inside its supported shape when the path is otherwise clear.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use a dry row of three 32 × 32 tiles on a 16 px grid, with drying off. Use physics layer 1 for the surface and stamp masks. Place a solid rectangle from x = <code>24</code> to <code>60</code> and y = <code>-8</code> to <code>40</code>, with <code>water_underpaint = true</code> on the body.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>After physics registration and refresh, stamp <code>0.4</code> from <code>(8, 8)</code> with a 2 px radius circle centered at <code>(40, 8)</code>. Repeat with the circle centered at <code>(72, 8)</code>, beyond the body.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The first stamp succeeds and <code>(40, 8)</code> reads <code>0.4</code> within <code>0.0001</code>. The second returns <code>false</code> and <code>(72, 8)</code> reads <code>0.0</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Repeat the inside stamp on a fresh dry copy with a solid 2 px wall at x = <code>16</code> spanning the tile height. Wait for physics registration and refresh first.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The wall blocks the inside stamp. <code>(40, 8)</code> still reads <code>0.0</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Reach under a body without passing through it">
+      <div class="frame">
+        <div class="frame-title">Only the marked body</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Source x 8</span>
+            <span class="tile prop">Inside x 40 · 0.40</span>
+            <span class="tile water" style="--water:0%">Beyond x 72 · 0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Source and probes at y = 8</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Add a wall on a fresh floor</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Source x 8</span>
+            <span class="tile wall">Wall x 16</span>
+            <span class="tile water" style="--water:0%">Inside x 40 · 0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">The inside path is now blocked</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_physics_wall_clipping_and_visibility</code> verifies that a hard wall blocks rays through a scene containing an underpaint body. The two isolated underpaint targets require manual verification.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00013"
+title = "Reach under a body without passing through it"
+implementation = [
+  "addons/tile_map_fluid/wet_field_obstacles.gd",
+  "addons/tile_map_fluid/water_visibility_2d.gd",
+]
+tests = [
+  "tests/test_wet_grid_emission.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

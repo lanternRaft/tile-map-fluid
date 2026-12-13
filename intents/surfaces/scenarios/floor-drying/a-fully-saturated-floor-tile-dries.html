@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A fully saturated floor tile dries · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00001-a-fully-saturated-floor-tile-dries">All surface scenarios</a>
+    <span>Floor drying</span>
+  </nav>
+
+  <article class="scenario" id="surface-00001-a-fully-saturated-floor-tile-dries">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00001 · Floor drying</span>
+      <a class="open-scenario" href="a-fully-saturated-floor-tile-dries.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>A fully saturated floor tile dries</h1>
+
+    <p class="requirement">
+      <strong>Dry wet floor at a steady rate.</strong>
+      On the built-in grid, uniformly wet floor SHALL lose saturation at a rate of one divided by the drying time per simulation second, down to zero.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use one unobstructed 32 × 32 tile aligned to a 32 px grid at origin <code>(0, 0)</code>. Turn off automatic physics processing, set <code>dry_seconds = 2.0</code>, and deposit <code>1.0</code> at its center <code>(16, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Advance the simulation by <code>0.5</code> seconds at the configured drying time.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span><code>saturation_at((16, 16))</code> reads <code>0.75</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Advance another <code>2.0</code> seconds without adding water.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The same point reads <code>0.0</code> after <code>2.5</code> seconds total.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for A fully saturated floor tile dries">
+      <div class="frame">
+        <div class="frame-title">Start · 0 s</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:100%">1.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Center saturation</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After 0.5 s</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:75%">0.75</span>
+          </div>
+        </div>
+        <div class="frame-note">Center saturation</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After 2.5 s total</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Dry at the same point</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_clamping_evaporation_and_bounded_storage</code> checks both readings in a two-tile fixture.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00001"
+title = "A fully saturated floor tile dries"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_settings.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+  "addons/tile_map_fluid/wet_field_wetness.gd",
+]
+tests = [
+  "tests/test_wet_grid_simulation.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

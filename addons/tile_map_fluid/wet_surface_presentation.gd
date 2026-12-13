@@ -88,7 +88,7 @@ func refresh() -> void:
 	var rebuilt: bool = _batches.synchronize(surface, render_parent if is_instance_valid(render_parent) else self, _band_rows,
 		_material, appearance.texture)
 	if _dirty or rebuilt:
-		_field.upload(grid.wetness_records(), 4)
+		grid._upload_wetness(_field)
 		_dirty = false
 		_uploads += 1
 		field_uploaded.emit()

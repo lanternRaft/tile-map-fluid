@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discover a receiver beside a narrow spray · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00036-discover-a-receiver-beside-a-narrow-spray">All surface scenarios</a>
+    <span>Floor wetting</span>
+  </nav>
+
+  <article class="scenario" id="surface-00036-discover-a-receiver-beside-a-narrow-spray">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00036 · Floor wetting</span>
+      <a class="open-scenario" href="discover-a-receiver-beside-a-narrow-spray.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Discover a receiver beside a narrow spray</h1>
+
+    <p class="requirement">
+      <strong>Reach receivers near the spray axis.</strong>
+      A spray SHALL discover eligible receivers within its eight-pixel minimum half-width, subject to radial reach, scope and obstructions.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>A spray points right from (0, 16) with reach 160 px and a 1° half-angle. Two dry receivers on its surface have markers at (48, 22) and (48, 25). The receiver list is empty and no walls intervene.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Apply one dose of 0.1.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The receiver 6 px from the axis reads 0.1. The receiver 9 px from the axis stays dry.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Discover a receiver beside a narrow spray">
+      <div class="frame">
+        <div class="frame-title">6 px from axis</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile damp">0.1</span>
+          </div>
+        </div>
+        <div class="frame-note">Inside the stream</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">9 px from axis</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile empty">0.0</span>
+          </div>
+        </div>
+        <div class="frame-note">Outside the stream</div>
+      </div>
+    </figure>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00036"
+title = "Discover a receiver beside a narrow spray"
+implementation = [
+  "addons/tile_map_fluid/water_spray_2d.gd",
+  "addons/tile_map_fluid/water_spray_geometry.gd",
+  "addons/tile_map_fluid/receiver_query.gd",
+  "addons/tile_map_fluid/receiver_proxy_2d.gd",
+]
+tests = [
+  "tests/test_receiver_queries.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Change the sampling grid on a wet floor · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00011-change-the-sampling-grid-on-a-wet-floor">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00011-change-the-sampling-grid-on-a-wet-floor">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00011 · Floor coverage</span>
+      <a class="open-scenario" href="change-the-sampling-grid-on-a-wet-floor.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Change the sampling grid on a wet floor</h1>
+
+    <p class="requirement">
+      <strong>Configure the layer-local sampling grid.</strong>
+      The built-in grid SHALL use spacing and origin measured in pixels relative to the assigned layer, and start dry when either changes.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use one 32 × 32 tile with no obstacles or drying, a 32 px grid, and origin <code>(0, 0)</code>. Deposit <code>0.5</code> at the world position of layer-local <code>(12, 12)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Set <code>sample_spacing = 16</code> and call <code>refresh_coverage()</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The same world point is covered and reads <code>0.0</code>. The grid reports four cells.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Deposit <code>0.5</code> again at that point, set <code>sample_origin = (4, 4)</code>, and refresh.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The same world point is covered and again reads <code>0.0</code>. The shifted grid intersects the tile in nine cells.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Change the sampling grid on a wet floor">
+      <div class="frame">
+        <div class="frame-title">32 px · origin (0, 0)</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:50%">0.50</span>
+          </div>
+        </div>
+        <div class="frame-note">One grid cell</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">16 px · origin (0, 0)</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0</span>
+            <span class="tile water" style="--water:0%">0</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0</span>
+            <span class="tile water" style="--water:0%">0</span>
+          </div>
+        </div>
+        <div class="frame-note">Four dry cells</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">16 px · origin (4, 4)</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0</span>
+            <span class="tile water" style="--water:0%">0</span>
+            <span class="tile water" style="--water:0%">0</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0</span>
+            <span class="tile water" style="--water:0%">0</span>
+            <span class="tile water" style="--water:0%">0</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0</span>
+            <span class="tile water" style="--water:0%">0</span>
+            <span class="tile water" style="--water:0%">0</span>
+          </div>
+        </div>
+        <div class="frame-note">Nine dry cells after the second deposit and shift</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_settings_transform_replacement_and_slot_reuse</code> compares prepared and public queries after setting changes. <code>test_rates_and_receiver_doses_are_invariant</code> covers multiple spacings. The exact dry resets and counts require a manual check.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00011"
+title = "Change the sampling grid on a wet floor"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_settings.gd",
+  "addons/tile_map_fluid/wet_surface_binding.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = [
+  "tests/test_prepared_contacts.gd",
+  "tests/test_wet_grid_emission.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

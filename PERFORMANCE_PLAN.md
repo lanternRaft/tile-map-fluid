@@ -9,6 +9,27 @@ and a sample-driven receiver activity index address different costs. Use
 subsystem-disabled trials to estimate headroom and judge candidate improvements
 with both subsystems active.
 
+## Lessons from the stock Godot implementation
+
+Bound each cone row by radial reach before testing individual samples. Keep the
+exact inclusion test at the edge and restore the original row extent if a
+synchronous callback changes reach or spacing. Receiver discovery also needs
+the minimum half-width at the outlet, including after rotation.
+
+Classify rectangular patches when building geometry. Polygon clipping may change
+the starting vertex and winding, so compare all four corners independent of
+order. For clipped patches, test containment once before projecting onto edges.
+Preserve the contact order and visibility tests for shared corners.
+
+A stationary receiver can stop polling its query proxy once physics registration
+catches up if transform notifications cover all bounds changes. Keep polling
+independent markers and footprints. Check live corner values even for a dry
+receiver so a same-tick write can wake absorption immediately.
+
+Use the seeded live runner for paired measurements. Compare the state after
+each splash against exhaustive enumeration in `tests/test_water_spray.gd`.
+Keep timing separate from instrumented replays and from rendered pixel checks.
+
 ## Objective
 
 Reduce the addon's CPU cost enough to leave substantial headroom for a real game.

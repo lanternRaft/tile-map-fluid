@@ -10,24 +10,26 @@ static func apply(field: TileFluidFieldStorage, pose: Transform2D, world: World2
 			or not is_finite(radius) or radius <= 0.0:
 		return false
 	var additions: Dictionary[int, float] = {}
-	var cells: Array[Vector2i] = []
+	var source := pose * point
+	var amount := minf(dose, 1.0)
 	for y: int in range(region.position.y, region.end.y):
 		for x: int in range(region.position.x, region.end.x):
-			cells.append(Vector2i(x, y))
-	for cell: Vector2i in cells:
-		for patch: TileFluidFieldPatch in field.patches(cell):
-			if point.distance_to(TileFluidFieldPolygons.nearest(point, patch.polygon)) >= radius:
-				continue
-			var contact: bool = Geometry2D.is_point_in_polygon(point, patch.polygon)
-			for offset: int in range(patch.corners.size()):
-				var position: Vector2 = patch.positions[offset]
-				var weight: float = 1.0 if contact else 1.0 - smoothstep(
-					radius * 0.65, radius, point.distance_to(position))
-				if weight <= 0.0 or not TileFluidVisibility2D.reaches(world, pose * point,
-						pose * patch.interior(position), mask):
-					continue
-				var corner: int = patch.corners[offset]
-				additions[corner] = maxf(additions.get(corner, 0.0), minf(dose, 1.0) * weight)
+			for patch: TileFluidFieldPatch in field.patches(Vector2i(x, y)):
+				var contact := Geometry2D.is_point_in_polygon(point, patch.polygon)
+				if not contact:
+					var nearest := point.clamp(patch.bounds.position, patch.bounds.end) if patch.rectangular \
+						else TileFluidFieldPolygons.nearest_edge(point, patch.polygon)
+					if point.distance_to(nearest) >= radius:
+						continue
+				for offset: int in range(patch.corners.size()):
+					var position: Vector2 = patch.positions[offset]
+					var weight: float = 1.0 if contact else 1.0 - smoothstep(
+						radius * 0.65, radius, point.distance_to(position))
+					if weight <= 0.0 or not TileFluidVisibility2D.reaches(world, source,
+							pose * patch.interior(position), mask):
+						continue
+					var corner: int = patch.corners[offset]
+					additions[corner] = maxf(additions.get(corner, 0.0), amount * weight)
 	for corner: int in additions:
 		field.set_water(corner, field.wetness.get_water(corner) + additions[corner])
 	return not additions.is_empty()
