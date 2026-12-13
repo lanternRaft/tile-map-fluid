@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Refresh an edited region beside a distant render band · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00026-refresh-an-edited-region-beside-a-distant-render-band">All surface scenarios</a>
+    <span>Floor presentation</span>
+  </nav>
+
+  <article class="scenario" id="surface-00026-refresh-an-edited-region-beside-a-distant-render-band">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00026 · Floor presentation</span>
+      <a class="open-scenario" href="refresh-an-edited-region-beside-a-distant-render-band.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Refresh an edited region beside a distant render band</h1>
+
+    <p class="requirement">
+      <strong>Reuse drawing geometry for water changes.</strong>
+      The presenter SHALL reuse drawing meshes for unchanged floor, update wetness without rebuilding those meshes, and replace only affected drawing bands on a regional edit.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Prepare 32 × 32 tiles at grid cells <code>(0, 0)</code> and <code>(0, 4)</code> with one drawing band per row and drying off. Wet the distant center <code>(16, 144)</code> to <code>0.5</code>. Refresh and record both band handles and the distant mesh.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Add a solid 8 × 8 rectangle centered at <code>(16, 16)</code> on the surface’s obstacle mask. Wait for physics to register it, refresh obstacles around <code>(12, 12, 8, 8)</code>, and refresh the presenter.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The near band has a different handle and water can no longer be deposited under the obstacle. The distant band and its mesh retain their identities and the distant center still reads <code>0.5</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Refresh an edited region beside a distant render band">
+      <div class="frame">
+        <div class="frame-title">Before edit</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Near band A</span>
+            <span class="tile empty">⋯</span>
+            <span class="tile water" style="--water:50%">Far band B · 0.50</span>
+          </div>
+        </div>
+        <div class="frame-note">Rows 0 and 4</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After obstacle refresh</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile wall">Near band C</span>
+            <span class="tile empty">⋯</span>
+            <span class="tile water" style="--water:50%">Far band B · 0.50</span>
+          </div>
+        </div>
+        <div class="frame-note">Only the near band is replaced</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_regional_mesh_replacement_and_bounded_topology</code> checks mesh identity and bounded topology across local patch replacements. <code>test_tile_holes_and_regional_colliders</code> checks distant water preservation with a physical collider.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00026"
+title = "Refresh an edited region beside a distant render band"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+  "addons/tile_map_fluid/wet_surface_batches.gd",
+  "addons/tile_map_fluid/wet_surface_atlas.gd",
+]
+tests = [
+  "tests/test_shader_presentation.gd",
+  "tests/test_tile_coverage.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

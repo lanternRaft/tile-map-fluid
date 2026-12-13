@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lose the assigned layer or simulation · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00005-lose-the-assigned-layer-or-simulation">All surface scenarios</a>
+    <span>Surface setup</span>
+  </nav>
+
+  <article class="scenario" id="surface-00005-lose-the-assigned-layer-or-simulation">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00005 · Surface setup</span>
+      <a class="open-scenario" href="lose-the-assigned-layer-or-simulation.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Lose the assigned layer or simulation</h1>
+
+    <p class="requirement">
+      <strong>Reject invalid surface dependencies.</strong>
+      A surface SHALL report invalid layer, settings, or simulation dependencies, reject deposits, and return zero saturation until the configuration is valid.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>In each of two fresh scenes, use a wet 32 × 32 tile whose surface and assigned layer are siblings, so the surface can outlive the layer. Record the tile’s world center.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Free the assigned layer in one scene and the simulation child in the other. Call <code>validation_error()</code>, <code>deposit(center, 1.0)</code>, and <code>saturation_at(center)</code> in each.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The error names the missing <code>TileMapLayer</code> or <code>Simulation child</code>, respectively. Each deposit returns <code>false</code> and each saturation query returns <code>0.0</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Lose the assigned layer or simulation">
+      <div class="frame">
+        <div class="frame-title">Dependency removed</div>
+        <div class="flow">
+          <span class="flow-node">Layer or simulation</span>
+          <span class="flow-arrow" aria-hidden="true">›</span>
+          <span class="flow-node blocked">× Missing</span>
+        </div>
+        <div class="frame-note">Configuration error</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Next operation</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile blocked">Deposit</span>
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Deposit fails · query returns 0.00</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_removal_reentry_and_freed_dependencies</code> checks both validation errors and rejects a deposit after the simulation is freed. <code>test_prepared_contacts.gd</code> checks dry cached contact reads after dependencies disappear.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00005"
+title = "Lose the assigned layer or simulation"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_water.gd",
+  "addons/tile_map_fluid/wet_surface_binding.gd",
+]
+tests = [
+  "tests/test_wetness_simulation_lifecycle.gd",
+  "tests/test_prepared_contacts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

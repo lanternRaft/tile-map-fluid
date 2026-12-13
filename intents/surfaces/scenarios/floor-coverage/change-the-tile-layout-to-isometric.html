@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Change the tile layout to isometric · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00009-change-the-tile-layout-to-isometric">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00009-change-the-tile-layout-to-isometric">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00009 · Floor coverage</span>
+      <a class="open-scenario" href="change-the-tile-layout-to-isometric.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Change the tile layout to isometric</h1>
+
+    <p class="requirement">
+      <strong>Reject unsupported floor coverage.</strong>
+      An unsupported tile layout, scene tile, non-boolean eligibility field, or invalid layer transform SHALL make coverage unavailable and produce a configuration error.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use one eligible 32 × 32 atlas tile in a square, stacked TileSet. Disable drying and deposit <code>0.5</code> at its center <code>(16, 16)</code>. Duplicate the TileSet before changing it.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Set <code>tile_shape</code> to <code>TILE_SHAPE_ISOMETRIC</code> and call <code>refresh_coverage()</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Refresh returns <code>false</code>, <code>validation_error()</code> mentions rectangular stacked tiles, the former wet point reads <code>0.0</code>, and a deposit there returns <code>false</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Restore <code>TILE_SHAPE_SQUARE</code> and refresh coverage again.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Refresh returns <code>true</code>, validation is clear, and the original point is covered and reads <code>0.0</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Change the tile layout to isometric">
+      <div class="frame">
+        <div class="frame-title">Rectangular</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water">Wet</span>
+          </div>
+        </div>
+        <div class="frame-note">Coverage available</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Isometric</div>
+        <div class="flow">
+          <span class="flow-node blocked">× Unsupported layout</span>
+        </div>
+        <div class="frame-note">0.00 · deposit rejected</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Rectangular again</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Recovered floor starts dry</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_unsupported_layers_and_unbound_backend_fail_clearly</code> checks rejection and the error. It restores square tiles before testing a missing backend, with no wet-to-dry recovery assertion.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00009"
+title = "Change the tile layout to isometric"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_coverage.gd",
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = [
+  "tests/test_wetness_coverage_contracts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

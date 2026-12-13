@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Absorb water from fully saturated floor · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00035-absorb-water-from-fully-saturated-floor">All surface scenarios</a>
+    <span>Floor traction</span>
+  </nav>
+
+  <article class="scenario" id="surface-00035-absorb-water-from-fully-saturated-floor">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00035 · Floor traction</span>
+      <a class="open-scenario" href="absorb-water-from-fully-saturated-floor.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Absorb water from fully saturated floor</h1>
+
+    <p class="requirement">
+      <strong>Let objects absorb without draining floor.</strong>
+      A grounded wettable object SHALL absorb toward the floor’s saturation at its configured rate while the floor keeps its own water.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Saturate the tiled floor to <code>1.0</code> at <code>(16, 16)</code> and disable floor drying. Place a dry <code>TileFluidWettable2D</code> with an enabled ground contact marker at that point and assign the surface. Set its <code>ground_absorption = 1.0</code> and <code>dry_seconds = 0</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Call the wettable’s <code>advance(0.5)</code> once, with no direct water or automatic updates.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The wettable’s <code>surface_saturation</code> is <code>1.0</code>, its own saturation is <code>0.5</code>, and the floor still reads <code>1.0</code> at the marker.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Absorb water from fully saturated floor">
+      <div class="frame">
+        <div class="frame-title">Start</div>
+        <div class="meters">
+          <div class="meter">
+            <span>Floor</span>
+            <i aria-hidden="true" style="--fill:100.000%">
+            </i>
+            <strong>1.00</strong>
+          </div>
+          <div class="meter">
+            <span>Object</span>
+            <i aria-hidden="true" style="--fill:0.000%">
+            </i>
+            <strong>0.00</strong>
+          </div>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Grounded for 0.5 s</div>
+        <div class="meters">
+          <div class="meter">
+            <span>Floor</span>
+            <i aria-hidden="true" style="--fill:100.000%">
+            </i>
+            <strong>1.00</strong>
+          </div>
+          <div class="meter">
+            <span>Object</span>
+            <i aria-hidden="true" style="--fill:50.000%">
+            </i>
+            <strong>0.50</strong>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_ground_contact_and_direct_hit_are_independent</code> checks absorption and confirms that the floor remains fully wet.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00035"
+title = "Absorb water from fully saturated floor"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_water.gd",
+  "addons/tile_map_fluid/wettable_2d.gd",
+]
+tests = [
+  "tests/test_wet_grid_emission.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

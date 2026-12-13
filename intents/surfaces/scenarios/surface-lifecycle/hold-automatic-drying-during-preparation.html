@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hold automatic drying during preparation · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00030-hold-automatic-drying-during-preparation">All surface scenarios</a>
+    <span>Surface lifecycle</span>
+  </nav>
+
+  <article class="scenario" id="surface-00030-hold-automatic-drying-during-preparation">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00030 · Surface lifecycle</span>
+      <a class="open-scenario" href="hold-automatic-drying-during-preparation.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Hold automatic drying during preparation</h1>
+
+    <p class="requirement">
+      <strong>Prepare a surface in stages.</strong>
+      A staged grid surface SHALL let the host prepare coverage a row at a time and keep automatic drying suspended until preparation finishes.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use a staged <code>wet_surface.tscn</code> with two separated 32 × 32 tiles at <code>(0, 0)</code> and <code>(0, 2)</code>, 32 px grid spacing, and <code>dry_seconds = 1.0</code>. Enable automatic physics processing. Call <code>advance_initialization()</code> twice to initialize the empty grid and prepare row 0.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Deposit <code>0.75</code> at the prepared center <code>(16, 16)</code> and let at least three physics ticks complete without advancing preparation.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The prepared center keeps <code>0.75</code>. A deposit at the unprepared center <code>(16, 80)</code> returns <code>false</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Keep advancing initialization until it returns <code>true</code>, then allow one or more completed surface physics ticks without adding water.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The center at <code>(16, 16)</code> is below <code>0.75</code>. The second center now accepts a new deposit.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Hold automatic drying during preparation">
+      <div class="frame">
+        <div class="frame-title">Row 0 prepared</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:75%">Row 0 · 0.75</span>
+            <span class="tile blocked">Row 2 · pending</span>
+          </div>
+        </div>
+        <div class="frame-note">Physics ticks leave the wet row at 0.75</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Preparation complete</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile damp">Row 0 · below 0.75</span>
+            <span class="tile enabled">Row 2 · accepts water</span>
+          </div>
+        </div>
+        <div class="frame-note">Automatic drying runs after completion</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_staged_surface_matches_immediate_and_has_no_automatic_clock</code> calls the physics callback while a previously prepared surface is staged. It does not wet a partially prepared surface during real physics ticks.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00030"
+title = "Hold automatic drying during preparation"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_lifecycle.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = [
+  "tests/test_surface_configuration.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

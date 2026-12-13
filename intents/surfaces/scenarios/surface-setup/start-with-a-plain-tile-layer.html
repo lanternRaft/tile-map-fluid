@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start with a plain tile layer · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00002-start-with-a-plain-tile-layer">All surface scenarios</a>
+    <span>Surface setup</span>
+  </nav>
+
+  <article class="scenario" id="surface-00002-start-with-a-plain-tile-layer">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00002 · Surface setup</span>
+      <a class="open-scenario" href="start-with-a-plain-tile-layer.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Start with a plain tile layer</h1>
+
+    <p class="requirement">
+      <strong>Set up a surface from a tile layer.</strong>
+      A surface SHALL supply a stock simulation and presenter when the host leaves them unset, and use the host’s dedicated simulation and bound presenter when supplied.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Place a <code>TileFluidSurface2D</code> directly under an enabled rectangular atlas <code>TileMapLayer</code> with one 32 × 32 tile at cell <code>(0, 0)</code>. Set drying and the obstacle mask to zero. Leave <code>tile_layer</code>, the simulation and the presenter unset.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Add the scene to the tree and allow deferred setup to run.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The surface uses its parent for coordinates and has a <code>TileFluidGridSimulation</code> child and a presenter bound to it. The world point at layer-local <code>(16, 16)</code> is covered and reads <code>0.0</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Deposit <code>0.4</code> there and call <code>surface.presentation.refresh()</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The deposit returns <code>true</code>, the center reads <code>0.4</code> within <code>0.0001</code>, and a water overlay appears on the tile.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Start with a plain tile layer">
+      <div class="frame">
+        <div class="frame-title">After deferred setup</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Stock grid and presenter</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After the 0.4 dose and refresh</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:40%">0.40</span>
+          </div>
+        </div>
+        <div class="frame-note">Water is visible at the center</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_surface_owns_renderer_in_world_sorting_band</code> checks automatic presenter creation and drawn bands. The minimal one-tile scene combines that behavior with the grid’s ordinary deposit path.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00002"
+title = "Start with a plain tile layer"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+]
+tests = [
+  "tests/test_demo.gd",
+  "tests/test_surface_configuration.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

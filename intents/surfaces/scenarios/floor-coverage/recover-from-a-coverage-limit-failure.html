@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recover from a coverage limit failure · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00010-recover-from-a-coverage-limit-failure">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00010-recover-from-a-coverage-limit-failure">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00010 · Floor coverage</span>
+      <a class="open-scenario" href="recover-from-a-coverage-limit-failure.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Recover from a coverage limit failure</h1>
+
+    <p class="requirement">
+      <strong>Bound sparse floor coverage.</strong>
+      The built-in grid SHALL allocate covered cells without filling empty gaps and reject coverage that exceeds the configured limit.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use two aligned 32 × 32 tiles on a 32 px grid, with no obstacles or drying and <code>maximum_cells = 8</code>. Deposit <code>1.0</code> at the first center.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Lower <code>maximum_cells</code> to <code>1</code> and call <code>refresh_coverage()</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Refresh returns <code>false</code>, <code>validation_error()</code> names <code>maximum_cells</code>, and a deposit at the former wet point returns <code>false</code>. It reads <code>0.0</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Restore <code>maximum_cells = 8</code> and refresh.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Refresh returns <code>true</code>, validation clears, and the grid reports two cells whose centers both read <code>0.0</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Recover from a coverage limit failure">
+      <div class="frame">
+        <div class="frame-title">Two covered cells</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water">Wet</span>
+            <span class="tile floor">
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Limit drops to one</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile blocked">×</span>
+            <span class="tile blocked">×</span>
+          </div>
+        </div>
+        <div class="frame-note">Refresh fails · former wet point reads 0.00</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Limit restored</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0.00</span>
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Both cells available and dry</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_allocation_limit_fails_closed_and_recovers_dry</code> checks rejection, the error, and the former wet center reading zero after recovery.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00010"
+title = "Recover from a coverage limit failure"
+implementation = [
+  "addons/tile_map_fluid/wet_field_layout.gd",
+  "addons/tile_map_fluid/wet_surface_coverage.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = [
+  "tests/test_wet_grid_simulation.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turn drying on after a period with drying disabled · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00020-turn-drying-on-after-a-period-with-drying-disabled">All surface scenarios</a>
+    <span>Floor drying</span>
+  </nav>
+
+  <article class="scenario" id="surface-00020-turn-drying-on-after-a-period-with-drying-disabled">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00020 · Floor drying</span>
+      <a class="open-scenario" href="turn-drying-on-after-a-period-with-drying-disabled.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Turn drying on after a period with drying disabled</h1>
+
+    <p class="requirement">
+      <strong>Allow evaporation to be disabled or paused.</strong>
+      The built-in grid SHALL stop drying when the drying time is zero, and a pausable surface SHALL use scaled physics time for automatic drying.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Deposit <code>0.75</code> at the center of one unobstructed 32 × 32 tile on a 32 px grid. Turn off automatic physics processing and set <code>dry_seconds = 0</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Advance the simulation by <code>9.0</code> seconds using the current setting, then set <code>dry_seconds = 1.0</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The center reads <code>0.75</code> both before and immediately after the setting changes.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Advance the simulation another <code>0.25</code> seconds using the new setting.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The center reads <code>0.5</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Turn drying on after a period with drying disabled">
+      <div class="frame">
+        <div class="frame-title">Drying disabled</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:75%">0.75</span>
+          </div>
+        </div>
+        <div class="frame-note">Still 0.75 after 9 s</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Enable drying</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:75%">0.75</span>
+          </div>
+        </div>
+        <div class="frame-note">Still 0.75 at the switch</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Advance 0.25 s</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:50%">0.50</span>
+          </div>
+        </div>
+        <div class="frame-note">Drying time is now 1.0 s</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_partial_rewetting_and_idle_records</code> checks the clock sequence directly. <code>test_drying_edits_do_not_rebuild_geometry_and_invalid_validation_recovers</code> checks the surface setting separately.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00020"
+title = "Turn drying on after a period with drying disabled"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_settings.gd",
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = [
+  "tests/test_passive_drying.gd",
+  "tests/test_prepared_contacts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

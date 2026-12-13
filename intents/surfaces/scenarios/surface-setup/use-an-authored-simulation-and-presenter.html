@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use an authored simulation and presenter · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00002-use-an-authored-simulation-and-presenter">All surface scenarios</a>
+    <span>Surface setup</span>
+  </nav>
+
+  <article class="scenario" id="surface-00002-use-an-authored-simulation-and-presenter">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00002 · Surface setup</span>
+      <a class="open-scenario" href="use-an-authored-simulation-and-presenter.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Use an authored simulation and presenter</h1>
+
+    <p class="requirement">
+      <strong>Set up a surface from a tile layer.</strong>
+      A surface SHALL supply a stock simulation and presenter when the host leaves them unset, and use the host’s dedicated simulation and bound presenter when supplied.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Assign a surface an unobstructed 32 × 32 tile layer, its own <code>TileFluidGridSimulation</code> child, and an authored <code>TileFluidSurfacePresentation</code> whose <code>surface</code> points back to it. Disable drying.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Start the scene, wait for deferred setup, deposit <code>0.4</code> at the tile center, and refresh the presenter.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span><code>surface.simulation</code> and <code>surface.presentation</code> refer to the authored nodes. The center reads <code>0.4</code> within <code>0.0001</code> and exactly one bound presenter draws the overlay.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Use an authored simulation and presenter">
+      <div class="frame">
+        <div class="frame-title">Water path</div>
+        <div class="flow">
+          <span class="flow-node">Deposit</span>
+          <span class="flow-arrow" aria-hidden="true">›</span>
+          <span class="flow-node">Assigned simulation</span>
+          <span class="flow-arrow" aria-hidden="true">›</span>
+          <span class="flow-node">Saturation query</span>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Presentation</div>
+        <ol class="layers">
+          <li>Existing presenter</li>
+          <li>Surface</li>
+          <li>Assigned tile layer</li>
+        </ol>
+        <div class="frame-note">One presenter for this surface</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_wetness_presentation.gd</code> exercises the authored presenter fixture and <code>test_wetness_contracts.gd</code> exercises dedicated backends. Those tests do not count duplicate presenters.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00002"
+title = "Use an authored simulation and presenter"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_simulation.gd",
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+]
+tests = [
+  "tests/test_wetness_presentation.gd",
+  "tests/test_wetness_contracts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

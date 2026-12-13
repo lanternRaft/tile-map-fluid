@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add and replace tiles beside a wet tile · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00008-add-and-replace-tiles-beside-a-wet-tile">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00008-add-and-replace-tiles-beside-a-wet-tile">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00008 · Floor coverage</span>
+      <a class="open-scenario" href="add-and-replace-tiles-beside-a-wet-tile.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Add and replace tiles beside a wet tile</h1>
+
+    <p class="requirement">
+      <strong>Retain water on surviving floor.</strong>
+      A coverage refresh SHALL preserve water on unchanged floor, clear water from removed floor, and start newly added floor dry even beside wet floor.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>On an untransformed 32 px grid, place one 32 × 32 tile at cell <code>(0, 0)</code> and leave cell <code>(1, 0)</code> empty. Disable drying and deposit <code>0.5</code> at <code>(16, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Add an eligible tile at <code>(1, 0)</code> and call <code>refresh_coverage()</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span><code>(16, 16)</code> stays at <code>0.5</code>. The new tile is covered and reads <code>0.0</code> at <code>(48, 16)</code> and <code>(33, 16)</code> just past the shared edge.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Remove the original tile and refresh, then put it back and refresh again.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span><code>(16, 16)</code> is uncovered and reads <code>0.0</code> immediately after removal. After restoration it is covered again and still reads <code>0.0</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Add and replace tiles beside a wet tile">
+      <div class="frame">
+        <div class="frame-title">Start</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:50%">0.50</span>
+            <span class="tile empty">Empty</span>
+          </div>
+        </div>
+        <div class="frame-note">Cell centers</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Add neighbor</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:50%">0.50</span>
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">New side of seam starts dry</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Remove original</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile empty">Empty</span>
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Old center reads 0.00</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Put it back</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0.00</span>
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Restored center starts dry</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_changed_coverage_preserves_unaffected_cells_and_additions_are_dry</code> and <code>test_tile_holes_and_live_openings</code> cover centers. <code>test_coincident_slots_reconnect_after_passive_drying</code> checks initially separate seam samples in storage.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00008"
+title = "Add and replace tiles beside a wet tile"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+  "addons/tile_map_fluid/wet_field_storage.gd",
+]
+tests = [
+  "tests/test_wet_grid_simulation.gd",
+  "tests/test_wetness_coverage_contracts.gd",
+  "tests/test_contact_storage.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

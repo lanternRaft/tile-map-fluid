@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draw wet floor among Y-sorted objects · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00024-draw-wet-floor-among-y-sorted-objects">All surface scenarios</a>
+    <span>Floor presentation</span>
+  </nav>
+
+  <article class="scenario" id="surface-00024-draw-wet-floor-among-y-sorted-objects">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00024 · Floor presentation</span>
+      <a class="open-scenario" href="draw-wet-floor-among-y-sorted-objects.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Draw wet floor among Y-sorted objects</h1>
+
+    <p class="requirement">
+      <strong>Respect floor transforms and draw order.</strong>
+      The default presenter SHALL align water to the tile layer and place its rows in the nearest Y-sorted ancestor when present so hosts can sort water alongside objects above the authored floor.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Put a floor at <code>z_index = -1</code> under a room with <code>y_sort_enabled = true</code>. Put a solid opaque prop in the room at <code>z_index = 0</code>, with its Y sort point at y = <code>48</code> and artwork covering <code>(24, 40)</code>. Leave nearby floor <code>(8, 40)</code> exposed. Use 32 px tiles and grid spacing, and the automatically created presenter.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Capture the dry view. Wet the second floor row at both test points and call <code>presentation.refresh()</code>. Capture the wet view.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The water row has a sort anchor at y = <code>32</code> and is drawn under the prop and above the floor. The pixel at <code>(24, 40)</code> matches the dry view. The exposed pixel at <code>(8, 40)</code> changes.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Draw wet floor among Y-sorted objects">
+      <div class="frame">
+        <div class="frame-title">Front to back at the overlap</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile prop">Prop · Y 48</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile water" style="--water:50%">Water row · Y 32</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile artwork">Floor · Z −1</span>
+          </div>
+        </div>
+        <div class="frame-note">Prop pixel stays the same</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Beside the prop</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:100%">Exposed water</span>
+            <span class="tile prop">Opaque prop</span>
+          </div>
+        </div>
+        <div class="frame-note">Probes (8, 40) and (24, 40)</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_surface_owns_renderer_in_world_sorting_band</code> checks the band parent. The rendered-only <code>test_demo_water_rows_preserve_receiver_and_wall_pixels</code> checks opaque prop and wall pixels in the demo scene.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00024"
+title = "Draw wet floor among Y-sorted objects"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+  "addons/tile_map_fluid/wet_surface_batches.gd",
+]
+tests = [
+  "tests/test_demo.gd",
+  "tests/test_rendered.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encounter a collider shape the surface cannot clip · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00012-encounter-a-collider-shape-the-surface-cannot-clip">All surface scenarios</a>
+    <span>Floor obstacles</span>
+  </nav>
+
+  <article class="scenario" id="surface-00012-encounter-a-collider-shape-the-surface-cannot-clip">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00012 · Floor obstacles</span>
+      <a class="open-scenario" href="encounter-a-collider-shape-the-surface-cannot-clip.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Encounter a collider shape the surface cannot clip</h1>
+
+    <p class="requirement">
+      <strong>Block water at solid barriers.</strong>
+      The built-in grid SHALL clip solid rectangles and convex polygons on its obstacle mask, keep split floor patches independent, and exclude affected cells when a solid cannot be clipped.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use two adjacent dry 32 × 32 tiles on a 32 px grid. Place a solid <code>CircleShape2D</code> of radius <code>4</code> at <code>(16, 16)</code> on physics layer 1. Include layer 1 in the surface mask.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Wait for physics registration, refresh obstacles, and try point doses of <code>0.4</code> at <code>(4, 16)</code> and <code>(48, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Refresh succeeds. The deposit in the circle’s grid cell returns <code>false</code> and reads <code>0.0</code> even at <code>(4, 16)</code>, outside the circle. The other cell accepts the dose and reads <code>0.4</code> within <code>0.0001</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Encounter a collider shape the surface cannot clip">
+      <div class="frame">
+        <div class="frame-title">Circle in first grid cell</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile blocked">x 4 · 0.00</span>
+            <span class="tile wall">Circle at x 16</span>
+            <span class="tile water" style="--water:40%">x 48 · 0.40</span>
+          </div>
+        </div>
+        <div class="frame-note">Only the first cell refuses its dose</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> No existing test exercises the unsupported-shape fallback. Verify both points so a whole-surface failure also fails this scenario.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00012"
+title = "Encounter a collider shape the surface cannot clip"
+implementation = [
+  "addons/tile_map_fluid/wet_field_obstacles.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = []</code></pre>
+    </details>
+  </article>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enter wet contact and then lift the body · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00028-enter-wet-contact-and-then-lift-the-body">All surface scenarios</a>
+    <span>Floor traction</span>
+  </nav>
+
+  <article class="scenario" id="surface-00028-enter-wet-contact-and-then-lift-the-body">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00028 · Floor traction</span>
+      <a class="open-scenario" href="enter-wet-contact-and-then-lift-the-body.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Enter wet contact and then lift the body</h1>
+
+    <p class="requirement">
+      <strong>Restore the body’s dry damping.</strong>
+      An opted-in rigid body SHALL apply the floor multiplier to linear damping and optionally angular damping, and restore its latest dry damping when wet contact ends.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use a frozen rigid body with <code>linear_damp = 8.0</code> and <code>angular_damp = 4.0</code>. Assign it as a wettable node’s <code>traction_body</code> and set the wettable’s contact to a floor point at saturation <code>1.0</code>. Enable surface traction with <code>wet_drag_multiplier = 0.1</code> and disable drying.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Advance the wettable by <code>0.1</code> seconds with <code>traction_affects_rotation = false</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The body’s linear damping reads <code>0.8</code> and angular damping reads <code>4.0</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Enable rotation response and repeat the update. Then set <code>body.linear_damp = 12.0</code> and update again while it is grounded.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Angular damping becomes <code>0.4</code>. Linear damping becomes <code>1.2</code> after the edit while grounded.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Set <code>contact_enabled = false</code> and update once more.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The body uses <code>12.0</code> linear and <code>4.0</code> angular damping.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Enter wet contact and then lift the body">
+      <div class="frame">
+        <div class="frame-title">Wet contact</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Linear 0.8</span>
+            <span class="tile">Angular 4.0</span>
+          </div>
+        </div>
+        <div class="frame-note">Rotation response off</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Rotation enabled</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Linear 0.8</span>
+            <span class="tile">Angular 0.4</span>
+          </div>
+        </div>
+        <div class="frame-note">Still grounded</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Set dry linear damping to 12</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Linear 1.2</span>
+            <span class="tile">Angular 0.4</span>
+          </div>
+        </div>
+        <div class="frame-note">Still grounded</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Lift</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Linear 12.0</span>
+            <span class="tile">Angular 4.0</span>
+          </div>
+        </div>
+        <div class="frame-note">Dry damping restored</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_surface_configures_rigid_body_traction_and_restores_dry_damping</code> checks all four updates including the dry value edited during wet contact.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00028"
+title = "Enter wet contact and then lift the body"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wettable_2d.gd",
+  "addons/tile_map_fluid/wet_body_traction.gd",
+]
+tests = [
+  "tests/test_surface_configuration.gd",
+  "tests/test_prepared_contacts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

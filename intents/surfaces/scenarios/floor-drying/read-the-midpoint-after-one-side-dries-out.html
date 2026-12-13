@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read the midpoint after one side dries out · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00022-read-the-midpoint-after-one-side-dries-out">All surface scenarios</a>
+    <span>Floor drying</span>
+  </nav>
+
+  <article class="scenario" id="surface-00022-read-the-midpoint-after-one-side-dries-out">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00022 · Floor drying</span>
+      <a class="open-scenario" href="read-the-midpoint-after-one-side-dries-out.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Read the midpoint after one side dries out</h1>
+
+    <p class="requirement">
+      <strong>Dry samples before blending them.</strong>
+      A grid query SHALL blend current sample values, treating each expired sample as zero before interpolation.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Start with two adjacent 32 × 32 tiles on a 32 px grid at origin <code>(0, 0)</code>, with no obstacles or automatic time steps. Deposit <code>0.2</code> at <code>(16, 16)</code> and <code>0.6</code> at <code>(48, 16)</code>. On the left tile, the centerline samples at x = <code>0</code> and x = <code>32</code> are now <code>0.20</code> and <code>0.80</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Advance the simulation <code>0.4</code> seconds with a drying time of <code>1.0</code> second.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Along y = <code>16</code>, x = <code>0</code> reads <code>0.00</code>, x = <code>32</code> reads <code>0.40</code>, and x = <code>16</code> reads their average, <code>0.20</code>, within <code>0.0001</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Read the midpoint after one side dries out">
+      <div class="frame">
+        <div class="frame-title">Before drying</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:20%">x 0 · 0.20</span>
+            <span class="tile water" style="--water:50%">x 16 · 0.50</span>
+            <span class="tile water" style="--water:80%">x 32 · 0.80</span>
+          </div>
+        </div>
+        <div class="frame-note">Across the first tile at y = 16</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After 0.4 s</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">x 0 · 0.00</span>
+            <span class="tile water" style="--water:20%">x 16 · 0.20</span>
+            <span class="tile water" style="--water:40%">x 32 · 0.40</span>
+          </div>
+        </div>
+        <div class="frame-note">Clamp the edge samples before averaging</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_corner_clamping_and_snapshot_match_live_reads</code> checks the midpoint and live sample values. The two edge readings make the interpolation rule explicit.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00022"
+title = "Read the midpoint after one side dries out"
+implementation = [
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+  "addons/tile_map_fluid/wet_field_patch.gd",
+  "addons/tile_map_fluid/wet_field_wetness.gd",
+]
+tests = [
+  "tests/test_passive_drying.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

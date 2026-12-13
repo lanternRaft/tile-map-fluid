@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Water one side of a thin wall · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00012-water-one-side-of-a-thin-wall">All surface scenarios</a>
+    <span>Floor obstacles</span>
+  </nav>
+
+  <article class="scenario" id="surface-00012-water-one-side-of-a-thin-wall">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00012 · Floor obstacles</span>
+      <a class="open-scenario" href="water-one-side-of-a-thin-wall.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Water one side of a thin wall</h1>
+
+    <p class="requirement">
+      <strong>Block water at solid barriers.</strong>
+      The built-in grid SHALL clip solid rectangles and convex polygons on its obstacle mask, keep split floor patches independent, and exclude affected cells when a solid cannot be clipped.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use a dry 32 × 32 tile aligned to a 32 px grid with drying off. Put a solid 2 px wide wall at x = <code>15</code>, spanning the tile vertically. Set both the surface and the stamp mask to physics layer 1. Center a 32 × 32 rectangle footprint at <code>(16, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>After physics registers the wall, refresh coverage and stamp a dose of <code>1.0</code> from <code>(8, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The stamp succeeds. <code>(8, 16)</code> reads <code>1.0</code> within <code>0.001</code>, <code>(12, 16)</code> is wet, and <code>(15, 16)</code> under the wall and <code>(24, 16)</code> on the far side both read <code>0.0</code>. A point deposit under the wall returns <code>false</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Water one side of a thin wall">
+      <div class="frame">
+        <div class="frame-title">One 32 px tile · y = 16</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:100%">x 8 · 1.00</span>
+            <span class="tile damp">x 12 · wet</span>
+            <span class="tile wall">x 15 · 0.00</span>
+            <span class="tile water" style="--water:0%">x 24 · 0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Stamp origin at x = 8; wall spans x = 14–16</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_physics_wall_clipping_and_visibility</code> checks the four saturation readings with identity and transformed layers. The wall-point deposit is an additional check.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00012"
+title = "Water one side of a thin wall"
+implementation = [
+  "addons/tile_map_fluid/wet_field_obstacles.gd",
+  "addons/tile_map_fluid/wet_grid_stamp.gd",
+  "addons/tile_map_fluid/wet_field_storage.gd",
+  "addons/tile_map_fluid/water_visibility_2d.gd",
+]
+tests = [
+  "tests/test_wet_grid_emission.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

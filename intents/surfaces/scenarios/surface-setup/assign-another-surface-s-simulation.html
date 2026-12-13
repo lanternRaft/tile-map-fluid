@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assign another surface&#x27;s simulation · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00005-assign-another-surface-s-simulation">All surface scenarios</a>
+    <span>Surface setup</span>
+  </nav>
+
+  <article class="scenario" id="surface-00005-assign-another-surface-s-simulation">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00005 · Surface setup</span>
+      <a class="open-scenario" href="assign-another-surface-s-simulation.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Assign another surface&#x27;s simulation</h1>
+
+    <p class="requirement">
+      <strong>Reject invalid surface dependencies.</strong>
+      A surface SHALL report invalid layer, settings, or simulation dependencies, reject deposits, and return zero saturation until the configuration is valid.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Prepare two surfaces, A and B, with separate simulation children. Put <code>1.0</code> saturation at the shared tile center on B and disable its automatic physics processing.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Assign B’s simulation to A. Try <code>A.deposit(center, 1.0)</code> and read both surfaces.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The deposit returns <code>false</code>. A’s validation error names the requirement for its own <code>TileFluidSurfaceSimulation</code> child. A reads <code>0.0</code> and B retains <code>1.0</code>, including after A processes a physics tick.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Assign another surface&#x27;s simulation">
+      <div class="frame">
+        <div class="frame-title">A refers to B’s child</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile blocked">A: rejected</span>
+            <span class="tile water" style="--water:0%">A: 0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Validation asks for A’s own child</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">B retains its water</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:100%">B: 1.00</span>
+          </div>
+        </div>
+        <div class="frame-note">A’s physics tick leaves B at 1.00</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_surfaces_cannot_borrow_another_instances_backend</code> checks the validation error, rejected deposit, and B’s water across A’s physics ticks.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00005"
+title = "Assign another surface's simulation"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_water.gd",
+  "addons/tile_map_fluid/wet_surface_simulation.gd",
+]
+tests = [
+  "tests/test_wetness_contracts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

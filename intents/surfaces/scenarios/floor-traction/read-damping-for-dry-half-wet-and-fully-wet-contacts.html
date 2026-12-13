@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read damping for dry, half-wet, and fully wet contacts · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00027-read-damping-for-dry-half-wet-and-fully-wet-contacts">All surface scenarios</a>
+    <span>Floor traction</span>
+  </nav>
+
+  <article class="scenario" id="surface-00027-read-damping-for-dry-half-wet-and-fully-wet-contacts">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00027 · Floor traction</span>
+      <a class="open-scenario" href="read-damping-for-dry-half-wet-and-fully-wet-contacts.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Read damping for dry, half-wet, and fully wet contacts</h1>
+
+    <p class="requirement">
+      <strong>Blend damping with floor saturation.</strong>
+      An enabled surface SHALL blend linearly between a dry multiplier of one and the configured fully wet multiplier, and return one when traction is disabled.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Enable surface traction and set <code>wet_drag_multiplier = 0.2</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Call <code>traction_multiplier</code> with <code>0.0</code>, <code>0.5</code>, <code>1.0</code>, and <code>NaN</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The results are <code>1.0</code>, <code>0.6</code>, <code>0.2</code>, and <code>1.0</code> respectively, within <code>0.0001</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Disable traction and repeat the calls.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>All results are <code>1.0</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Read damping for dry, half-wet, and fully wet contacts">
+      <div class="frame">
+        <div class="frame-title">Traction enabled</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Dry → 1.00</span>
+            <span class="tile">Half wet → 0.60</span>
+          </div>
+          <div class="tile-row">
+            <span class="tile">Fully wet → 0.20</span>
+            <span class="tile">NaN → 1.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Full-wet multiplier configured to 0.20</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Traction disabled</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">All four calls → 1.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Dry multiplier applies</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_surface_configures_rigid_body_traction_and_restores_dry_damping</code> covers full-wet body response and a NaN call while disabled. The enabled NaN fallback and arithmetic midpoint require direct checks.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00027"
+title = "Read damping for dry, half-wet, and fully wet contacts"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+]
+tests = [
+  "tests/test_surface_configuration.gd",
+  "tests/test_prepared_contacts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

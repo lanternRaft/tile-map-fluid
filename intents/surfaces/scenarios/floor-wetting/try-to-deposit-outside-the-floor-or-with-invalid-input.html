@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Try to deposit outside the floor or with invalid input · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00016-try-to-deposit-outside-the-floor-or-with-invalid-input">All surface scenarios</a>
+    <span>Floor wetting</span>
+  </nav>
+
+  <article class="scenario" id="surface-00016-try-to-deposit-outside-the-floor-or-with-invalid-input">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00016 · Floor wetting</span>
+      <a class="open-scenario" href="try-to-deposit-outside-the-floor-or-with-invalid-input.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Try to deposit outside the floor or with invalid input</h1>
+
+    <p class="requirement">
+      <strong>Reject invalid deposits and queries.</strong>
+      Point deposits SHALL require finite coordinates, a finite positive dose, and wettable floor. Invalid or uncovered saturation queries SHALL return zero.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use a tile at cell <code>(0, 0)</code> and leave <code>(1, 0)</code> empty on an untransformed 32 px grid. Disable drying and deposit <code>0.4</code> at <code>(16, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Try doses of <code>0</code>, <code>-1</code>, <code>INF</code>, and <code>NaN</code> at <code>(16, 16)</code>. Try a <code>0.25</code> dose at <code>(INF, 16)</code>, <code>(NaN, 16)</code>, and <code>(48, 16)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Each deposit returns <code>false</code> and the valid wet point remains at <code>0.4</code> within <code>0.0001</code>. Saturation queries at both non-finite points and the empty cell return <code>0.0</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Try to deposit outside the floor or with invalid input">
+      <div class="frame">
+        <div class="frame-title">Rejected inputs</div>
+        <div class="flow">
+          <span class="flow-node">Invalid dose</span>
+          <span class="flow-arrow" aria-hidden="true">›</span>
+          <span class="flow-node">Non-finite point</span>
+          <span class="flow-arrow" aria-hidden="true">›</span>
+          <span class="flow-node">Empty cell</span>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Read the floor</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:40%">0.40</span>
+            <span class="tile empty">Empty</span>
+          </div>
+        </div>
+        <div class="frame-note">Wet point stays at 0.40 · invalid queries read 0.00</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_invalid_inputs_and_clamping</code> checks invalid dose values and a NaN deposit point. <code>test_layer_coordinates_and_live_coverage</code> checks a hole. The full sequence also checks invalid reads and retained water.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00016"
+title = "Try to deposit outside the floor or with invalid input"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_water.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = [
+  "tests/test_wetness_contracts.gd",
+  "tests/test_wetness_coverage_contracts.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

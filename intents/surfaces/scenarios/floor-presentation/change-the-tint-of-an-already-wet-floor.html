@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Change the tint of an already wet floor · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00025-change-the-tint-of-an-already-wet-floor">All surface scenarios</a>
+    <span>Floor presentation</span>
+  </nav>
+
+  <article class="scenario" id="surface-00025-change-the-tint-of-an-already-wet-floor">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00025 · Floor presentation</span>
+      <a class="open-scenario" href="change-the-tint-of-an-already-wet-floor.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Change the tint of an already wet floor</h1>
+
+    <p class="requirement">
+      <strong>Change appearance independently of water.</strong>
+      An appearance rebuild SHALL apply the configured water artwork and tint while preserving floor wetness and simulation geometry.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>On one 32 × 32 tile with drying off, deposit <code>0.75</code> at its center and refresh. Use a white water texture, a blue tint, and a transparent viewport with the floor artwork hidden. Record the center pixel and grid geometry revision.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Duplicate the presenter’s appearance, change its tint to opaque red, assign it, and call <code>presentation.rebuild()</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The water pixel at the center is red, its floor boundary stays aligned, the center still reads <code>0.75</code>, and the simulation’s geometry revision is unchanged.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Change the tint of an already wet floor">
+      <div class="frame">
+        <div class="frame-title">Before tint change</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:75%">0.75</span>
+          </div>
+        </div>
+        <div class="frame-note">Original appearance</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After rebuild</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile tint">0.75</span>
+          </div>
+        </div>
+        <div class="frame-note">New tint · same saturation and floor boundary</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_appearance_rebuild_preserves_simulation</code> checks the same tint edit, revision, and saturation. It does not compare the rendered color or outline.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00025"
+title = "Change the tint of an already wet floor"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+  "addons/tile_map_fluid/wet_surface_appearance.gd",
+  "addons/tile_map_fluid/assets/wet_surface.gdshader",
+]
+tests = [
+  "tests/test_wetness_presentation.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

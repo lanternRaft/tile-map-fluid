@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group rows in a single drawing layer · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00024-group-rows-in-a-single-drawing-layer">All surface scenarios</a>
+    <span>Floor presentation</span>
+  </nav>
+
+  <article class="scenario" id="surface-00024-group-rows-in-a-single-drawing-layer">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00024 · Floor presentation</span>
+      <a class="open-scenario" href="group-rows-in-a-single-drawing-layer.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Group rows in a single drawing layer</h1>
+
+    <p class="requirement">
+      <strong>Group rows when Y sorting is disabled.</strong>
+      The presenter SHALL keep one drawing band per grid row with its Y sorting enabled, and honor the configured row grouping when Y sorting is disabled.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Author a presenter that owns its drawing bands directly. Use 32 px grid spacing, zero origin, and tiles in cells <code>(0, -2)</code> and <code>(0, -1)</code>. Set <code>appearance.rows_per_batch = 8</code> and leave the presenter’s <code>y_sort_enabled</code> on.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Refresh and compare the band handles from <code>band_for_cell</code> for the two cells.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The handles are distinct, with layer-local Y anchors at <code>-64</code> and <code>-32</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Turn off the presenter’s Y sorting and refresh.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The handles now point to one band with local Y anchor <code>-256</code>, the start of the eight-row group containing both negative rows.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Group rows in a single drawing layer">
+      <div class="frame">
+        <div class="frame-title">Presenter Y sorting on</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Row −2 · Y −64</span>
+            <span class="tile">Row −1 · Y −32</span>
+          </div>
+        </div>
+        <div class="frame-note">Two independent bands</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Presenter Y sorting off</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile">Rows −8 through −1</span>
+          </div>
+        </div>
+        <div class="frame-note">One group anchored at Y −256, with two covered rows</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_presentation_controls_batching_and_negative_rows</code> checks distinct and shared identities and the negative batch anchor. Its presenter owns the bands directly.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00024"
+title = "Group rows in a single drawing layer"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+  "addons/tile_map_fluid/wet_surface_batches.gd",
+  "addons/tile_map_fluid/wet_surface_appearance.gd",
+]
+tests = [
+  "tests/test_shader_presentation.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

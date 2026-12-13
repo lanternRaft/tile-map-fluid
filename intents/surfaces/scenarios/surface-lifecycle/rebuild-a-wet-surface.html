@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rebuild a wet surface · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00032-rebuild-a-wet-surface">All surface scenarios</a>
+    <span>Surface lifecycle</span>
+  </nav>
+
+  <article class="scenario" id="surface-00032-rebuild-a-wet-surface">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00032 · Surface lifecycle</span>
+      <a class="open-scenario" href="rebuild-a-wet-surface.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Rebuild a wet surface</h1>
+
+    <p class="requirement">
+      <strong>Rebuild or detach a surface cleanly.</strong>
+      A lifecycle rebuild SHALL clear water and prepare floor using the current configuration. Detaching SHALL disconnect scene bindings and release owned overlay bands.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use an immediately prepared <code>wet_surface.tscn</code> with a 32 × 32 tile at cell <code>(0, 0)</code>, no obstacles, and drying off. Deposit <code>0.75</code> at its center, refresh the presenter, and record the visible band.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Call <code>lifecycle.rebuild()</code> and refresh presentation after setup.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The center is covered, reads <code>0.0</code>, and has no visible overlay. The old wet band is released. A new dose of <code>0.25</code> at the center succeeds and produces <code>0.25</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Rebuild a wet surface">
+      <div class="frame">
+        <div class="frame-title">Before rebuild</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:75%">0.75</span>
+          </div>
+        </div>
+        <div class="frame-note">Wet band visible</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After immediate setup</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Floor available, old overlay gone</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After a new dose</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:25%">0.25</span>
+          </div>
+        </div>
+        <div class="frame-note">Floor can hold water again</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_staged_surface_matches_immediate_and_has_no_automatic_clock</code> checks dry recovery after a staged rebuild. <code>test_reset_clears_geometry_and_dry_uploads_stop</code> checks draw band removal and dry return after a grid reset. The immediate lifecycle path combines these checks.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00032"
+title = "Rebuild a wet surface"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_lifecycle.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+]
+tests = [
+  "tests/test_surface_configuration.gd",
+  "tests/test_shader_presentation.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

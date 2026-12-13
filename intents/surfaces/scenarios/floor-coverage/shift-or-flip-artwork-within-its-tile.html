@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shift or flip artwork within its tile · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00006-shift-or-flip-artwork-within-its-tile">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00006-shift-or-flip-artwork-within-its-tile">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00006 · Floor coverage</span>
+      <a class="open-scenario" href="shift-or-flip-artwork-within-its-tile.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Shift or flip artwork within its tile</h1>
+
+    <p class="requirement">
+      <strong>Derive coverage from occupied atlas tiles.</strong>
+      An enabled rectangular, stacked atlas layer SHALL supply coverage from the full cell area of each eligible tile, including its edges.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use one eligible 32 × 32 atlas tile at cell <code>(0, 0)</code>, an empty neighbor at <code>(1, 0)</code>, and an untransformed layer.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Offset the tile texture <code>16</code> px to the right using its TileData texture origin. Use a horizontally flipped atlas alternative for the same cell and refresh coverage.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span><code>contains_world_point((8, 16))</code> returns <code>true</code> in the original cell, and <code>contains_world_point((40, 16))</code> returns <code>false</code> in the artwork overhang. Check again with only the offset applied.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Shift or flip artwork within its tile">
+      <div class="frame">
+        <div class="frame-title">Tile and empty neighbor</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile enabled">x 8 · covered</span>
+            <span class="tile empty">x 40 · outside</span>
+          </div>
+        </div>
+        <div class="frame-note">Coverage boundary at x = 32</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Artwork shifted right</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile artwork">Art starts at x = 16</span>
+            <span class="tile artwork">Art extends to x = 48</span>
+          </div>
+        </div>
+        <div class="frame-note">The boundary stays at x = 32</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> No existing test changes the artwork offset or flip. Verify both variants using the two coverage queries.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00006"
+title = "Shift or flip artwork within its tile"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_coverage.gd",
+]
+tests = []</code></pre>
+    </details>
+  </article>
+</body>
+</html>

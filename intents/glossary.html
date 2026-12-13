@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intent glossary · TileMapFluid</title>
+  <link rel="stylesheet" href="surfaces/assets/intents.css">
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="surfaces/visual-guide.html">Surface scenarios</a>
+    <a href="surfaces/visual-guide.html#floor-wetting">Floor wetting</a>
+  </nav>
+  <article class="scenario glossary">
+    <h1>Intent glossary</h1>
+    <dl>
+      <dt id="surface">Surface</dt>
+      <dd>The component that tracks water on one assigned tile layer and answers floor wetness queries.</dd>
+
+      <dt id="floor-coverage">Floor coverage</dt>
+      <dd>The area defined by the eligible tiles in a layer. Solid obstacles can cut away parts of this area before it can hold water.</dd>
+
+      <dt id="wettable-floor">Wettable floor</dt>
+      <dd>The part of a tile floor that can receive water and hold saturation.</dd>
+
+      <dt id="saturation">Saturation</dt>
+      <dd>How wet the floor is at a given point. A value of <code>0.0</code> means dry, and <code>1.0</code> means fully saturated.</dd>
+
+      <dt id="simulation-time">Simulation time</dt>
+      <dd>Elapsed time used to update wetness, measured in seconds. Tests can advance simulation time directly.</dd>
+
+      <dt id="drying-time">Drying time</dt>
+      <dd>The number of simulation seconds it takes uniformly wet floor to go from fully saturated to dry without receiving more water. A drying time of <code>0</code> disables drying.</dd>
+
+      <dt id="dose">Dose</dt>
+      <dd>A quantity of added water measured in saturation units. A dose of <code>0.25</code> raises a dry sample that receives the full dose to <code>0.25</code> saturation.</dd>
+
+      <dt id="footprint">Footprint</dt>
+      <dd>The area covered by all enabled shapes that deliver one dose together. Two shapes covering the same sample still deliver one dose there.</dd>
+
+      <dt id="deposit">Deposit</dt>
+      <dd>A dose aimed at one point. On the built-in grid, it wets the patch containing that point.</dd>
+
+      <dt id="stamp">Stamp</dt>
+      <dd>One application of a water dose over a footprint. Each reachable sample selected by the stamp gets the dose once, even where shapes overlap. On the built-in grid, a small footprint can wet a patch between samples.</dd>
+
+      <dt id="splash">Splash</dt>
+      <dd>A water dose centered on one point that can reach nearby floor, with weaker wetting at the outer edge. The surface lets it spread farther from a wetter center.</dd>
+
+      <dt id="simulation-grid">Simulation grid</dt>
+      <dd>The squares used to track floor saturation. Their spacing and origin are measured in pixels relative to the tile layer and can be configured independently of the tile size.</dd>
+
+      <dt id="sample">Sample</dt>
+      <dd>A stored saturation value tied to a floor position. A floor query can blend nearby samples to report the saturation between them.</dd>
+
+      <dt id="patch">Patch</dt>
+      <dd>A connected piece of wettable floor within one cell of the simulation grid. A wall can divide one grid cell into multiple patches.</dd>
+
+      <dt id="obstacle-mask">Obstacle mask</dt>
+      <dd>The set of Godot physics collision layers a water operation checks for solid barriers. The floor and a water source can have separate masks.</dd>
+
+      <dt id="traction">Traction</dt>
+      <dd>The effect of floor saturation on movement. The built-in rigid-body response adjusts damping, which controls how much the body's translation or rotation slows.</dd>
+    </dl>
+  </article>
+</body>
+</html>

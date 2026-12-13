@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add repeated doses at one point · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00015-add-repeated-doses-at-one-point">All surface scenarios</a>
+    <span>Floor wetting</span>
+  </nav>
+
+  <article class="scenario" id="surface-00015-add-repeated-doses-at-one-point">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00015 · Floor wetting</span>
+      <a class="open-scenario" href="add-repeated-doses-at-one-point.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Add repeated doses at one point</h1>
+
+    <p class="requirement">
+      <strong>Accumulate point doses up to saturation.</strong>
+      A point deposit SHALL add its dose to current water in the addressed patch, up to a saturation of one.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use one dry 32 × 32 tile aligned to a 32 px grid, with no obstacles and <code>dry_seconds = 0</code>. Use center <code>(16, 16)</code> as the world probe.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Call <code>deposit</code> there with <code>0.4</code>, <code>0.4</code>, and <code>0.5</code> in that order. Read the center after each call.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Each call returns <code>true</code>. The readings are <code>0.4</code>, <code>0.8</code>, and <code>1.0</code>, within <code>0.0001</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Add repeated doses at one point">
+      <div class="frame">
+        <div class="frame-title">Add 0.40</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:40%">0.40</span>
+          </div>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Add 0.40 again</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:80%">0.80</span>
+          </div>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Add 0.50</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:100%">1.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Saturation stops at 1.00</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_clamping_evaporation_and_bounded_storage</code> checks the first dose and clamping. <code>test_partial_rewetting_and_idle_records</code> checks addition. The three-dose sequence is a manual check.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00015"
+title = "Add repeated doses at one point"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_water.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+  "addons/tile_map_fluid/wet_field_wetness.gd",
+]
+tests = [
+  "tests/test_wet_grid_simulation.gd",
+  "tests/test_passive_drying.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

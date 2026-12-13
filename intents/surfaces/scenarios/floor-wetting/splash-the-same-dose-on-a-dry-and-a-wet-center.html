@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Splash the same dose on a dry and a wet center · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00018-splash-the-same-dose-on-a-dry-and-a-wet-center">All surface scenarios</a>
+    <span>Floor wetting</span>
+  </nav>
+
+  <article class="scenario" id="surface-00018-splash-the-same-dose-on-a-dry-and-a-wet-center">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00018 · Floor wetting</span>
+      <a class="open-scenario" href="splash-the-same-dose-on-a-dry-and-a-wet-center.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Splash the same dose on a dry and a wet center</h1>
+
+    <p class="requirement">
+      <strong>Spread a splash farther from a wetter center.</strong>
+      A soft splash SHALL scale its radius between the configured limits using center saturation plus the dose, capped at one, and apply reduced wetting near its outer edge.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Prepare two identical rows of three 32 × 32 tiles on a 32 px grid. Disable drying and obstacles. Set <code>splash_initial_radius = 8</code> and <code>splash_maximum_radius = 64</code>. Deposit <code>0.9</code> at <code>(16, 16)</code> on B and leave A dry.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Call <code>splash(Vector2(16, 16), 0.2)</code> on both surfaces.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>A’s center reaches <code>0.2</code> and its third center <code>(80, 16)</code> stays at <code>0.0</code>. B’s center reaches <code>1.0</code> and its third center reads greater than <code>0.0</code> and less than <code>0.2</code>. That reading blends the nearer wet corners and farther dry corners of the third tile.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Splash the same dose on a dry and a wet center">
+      <div class="frame">
+        <div class="frame-title">Dry center · radius 19.2 px</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:20%">x 16 · 0.20</span>
+            <span class="tile">Floor</span>
+            <span class="tile water" style="--water:0%">x 80 · 0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">Radius input: 0.00 + 0.20</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Pre-wet center · radius 64 px</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:100%">x 16 · 1.00</span>
+            <span class="tile">Floor</span>
+            <span class="tile damp">0 &lt; x 80 reading &lt; 0.20</span>
+          </div>
+        </div>
+        <div class="frame-note">Radius input: 0.90 + 0.20, capped at 1.00</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_saturated_centers_spread_farther</code> checks greater reach through the spray API. The direct surface splash and exact center readings require a manual check.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00018"
+title = "Splash the same dose on a dry and a wet center"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_water.gd",
+  "addons/tile_map_fluid/wet_grid_splash.gd",
+]
+tests = [
+  "tests/test_water_spray.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

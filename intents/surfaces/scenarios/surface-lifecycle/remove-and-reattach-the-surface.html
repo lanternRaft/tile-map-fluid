@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remove and reattach the surface · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00032-remove-and-reattach-the-surface">All surface scenarios</a>
+    <span>Surface lifecycle</span>
+  </nav>
+
+  <article class="scenario" id="surface-00032-remove-and-reattach-the-surface">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00032 · Surface lifecycle</span>
+      <a class="open-scenario" href="remove-and-reattach-the-surface.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Remove and reattach the surface</h1>
+
+    <p class="requirement">
+      <strong>Rebuild or detach a surface cleanly.</strong>
+      A lifecycle rebuild SHALL clear water and prepare floor using the current configuration. Detaching SHALL disconnect scene bindings and release owned overlay bands.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use an immediate surface with a lifecycle child and an owned presenter whose water bands are parented to a Y-sorted room. Keep the assigned tile layer in the room during the test. Wet its first tile at <code>(16, 16)</code>, refresh, record the band, and connect a <code>coverage_changed</code> listener.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>After startup settles, request a regional obstacle refresh and remove the surface subtree before the next physics frame. Emit a layer change while it is detached and wait through physics and process frames.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The recorded band disappears, the pending refresh produces no notification, and the layer change produces no notification while detached.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Reattach the same subtree, let startup notifications settle, clear the listener’s record, and emit <code>tile_layer.changed</code> once.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The listener records one <code>coverage_changed</code> for that layer notification.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Remove and reattach the surface">
+      <div class="frame">
+        <div class="frame-title">Before removal</div>
+        <div class="flow">
+          <span class="flow-node">Refresh pending</span>
+          <span class="flow-arrow" aria-hidden="true">›</span>
+          <span class="flow-node blocked">× Canceled</span>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">While detached</div>
+        <div class="flow">
+          <span class="flow-node">No water geometry</span>
+          <span class="flow-arrow" aria-hidden="true">›</span>
+          <span class="flow-node">No layer notifications</span>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">After reattach</div>
+        <div class="flow">
+          <span class="flow-node">One layer change</span>
+          <span class="flow-arrow" aria-hidden="true">›</span>
+          <span class="flow-node">One notification</span>
+        </div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_removal_reentry_and_freed_dependencies</code> checks one layer binding on reentry. <code>test_mesh_cleanup_during_subtree_removal</code> checks band release. The lifecycle test frees a surface with pending work, while this scenario verifies removal and reattachment of the same node.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00032"
+title = "Remove and reattach the surface"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_lifecycle.gd",
+  "addons/tile_map_fluid/wet_surface_binding.gd",
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_surface_presentation.gd",
+]
+tests = [
+  "tests/test_wetness_simulation_lifecycle.gd",
+  "tests/test_surface_configuration.gd",
+  "tests/test_shader_presentation.gd",
+  "tests/test_demo.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

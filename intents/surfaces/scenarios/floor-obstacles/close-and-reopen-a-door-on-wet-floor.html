@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Close and reopen a door on wet floor · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00014-close-and-reopen-a-door-on-wet-floor">All surface scenarios</a>
+    <span>Floor obstacles</span>
+  </nav>
+
+  <article class="scenario" id="surface-00014-close-and-reopen-a-door-on-wet-floor">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00014 · Floor obstacles</span>
+      <a class="open-scenario" href="close-and-reopen-a-door-on-wet-floor.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Close and reopen a door on wet floor</h1>
+
+    <p class="requirement">
+      <strong>Refresh a changed obstacle region.</strong>
+      A regional obstacle refresh SHALL update the affected floor and nearby seams, start newly exposed patches dry, and preserve distant water.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use 32 × 32 tiles at cells <code>(0, 0)</code> and <code>(0, 4)</code> on an unobstructed 32 px grid. Disable drying and deposit <code>0.75</code> at doorway center <code>(16, 16)</code> and <code>0.5</code> at distant center <code>(16, 144)</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Close the door by enabling a solid 32 × 32 rectangle centered at <code>(16, 16)</code> on the surface’s obstacle mask. After physics registers it, call <code>refresh_obstacles(Rect2(0, 0, 32, 32))</code>.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The doorway reads <code>0.0</code> and rejects a point deposit. The distant center still reads <code>0.5</code>.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Disable the collider, wait for physics again, and refresh the same bounds.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>The doorway starts at <code>0.0</code>, accepts a new dose of <code>0.25</code>, and then reads <code>0.25</code>. The distant center still reads <code>0.5</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Close and reopen a door on wet floor">
+      <div class="frame">
+        <div class="frame-title">Open</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:75%">Doorway 0.75</span>
+            <span class="tile empty">⋯</span>
+            <span class="tile water" style="--water:50%">Distant 0.50</span>
+          </div>
+        </div>
+        <div class="frame-note">Drying off</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Closed and refreshed</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile wall">Doorway 0.00</span>
+            <span class="tile empty">⋯</span>
+            <span class="tile water" style="--water:50%">Distant 0.50</span>
+          </div>
+        </div>
+        <div class="frame-note">Deposit at doorway fails</div>
+      </div>
+      <div class="frame">
+        <div class="frame-title">Reopened and refreshed</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:0%">Doorway 0.00</span>
+            <span class="tile empty">⋯</span>
+            <span class="tile water" style="--water:50%">Distant 0.50</span>
+          </div>
+        </div>
+        <div class="frame-note">A new dose raises doorway to 0.25</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_tile_holes_and_regional_colliders</code> checks clipping, distant preservation, and a deposit after reopening. <code>test_regional_replacements_bound_storage_and_preserve_water</code> checks dry restoration at the storage level.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00014"
+title = "Close and reopen a door on wet floor"
+implementation = [
+  "addons/tile_map_fluid/wet_surface_2d.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+  "addons/tile_map_fluid/wet_field_region.gd",
+  "addons/tile_map_fluid/wet_field_storage.gd",
+]
+tests = [
+  "tests/test_tile_coverage.gd",
+  "tests/test_contact_storage.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>

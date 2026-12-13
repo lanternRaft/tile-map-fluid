@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keep distant floor islands sparse · TileMapFluid</title>
+  <link rel="stylesheet" href="../../assets/intents.css">
+  <script defer src="../../assets/scenario.js"></script>
+</head>
+<body class="scenario-page">
+  <nav class="scenario-nav" aria-label="Guide">
+    <a href="../../visual-guide.html#surface-00010-keep-distant-floor-islands-sparse">All surface scenarios</a>
+    <span>Floor coverage</span>
+  </nav>
+
+  <article class="scenario" id="surface-00010-keep-distant-floor-islands-sparse">
+    <div class="scenario-header">
+      <span class="requirement-id">SURFACE-00010 · Floor coverage</span>
+      <a class="open-scenario" href="keep-distant-floor-islands-sparse.html" target="_blank" rel="noopener">Open scenario</a>
+    </div>
+    <h1>Keep distant floor islands sparse</h1>
+
+    <p class="requirement">
+      <strong>Bound sparse floor coverage.</strong>
+      The built-in grid SHALL allocate covered cells without filling empty gaps and reject coverage that exceeds the configured limit.
+    </p>
+
+    <ul class="steps">
+      <li>
+        <span class="step-label given">GIVEN</span>
+        <span>Use a 32 px grid at origin <code>(0, 0)</code> and just two 32 × 32 tiles at cells <code>(0, 0)</code> and <code>(1000, -1000)</code>. Set <code>maximum_cells = 8</code> and disable drying and clipping.</span>
+      </li>
+      <li>
+        <span class="step-label when">WHEN</span>
+        <span>Refresh coverage and deposit <code>0.5</code> at the first tile’s center.</span>
+      </li>
+      <li>
+        <span class="step-label then">THEN</span>
+        <span>Refresh and deposit return <code>true</code>. The grid’s <code>cell_count</code> is <code>2</code>. The first center reads <code>0.5</code>, the distant center <code>(32016, -31984)</code> reads <code>0.0</code>, and the midpoint <code>(16016, -15984)</code> is uncovered and reads <code>0.0</code>.</span>
+      </li>
+    </ul>
+
+    <figure class="diagram" aria-label="Diagram for Keep distant floor islands sparse">
+      <div class="frame">
+        <div class="frame-title">Two covered cells out of eight allowed</div>
+        <div class="tile-map">
+          <div class="tile-row">
+            <span class="tile water" style="--water:50%">0.50</span>
+            <span class="tile empty">Gap · 0.00</span>
+            <span class="tile water" style="--water:0%">0.00</span>
+          </div>
+        </div>
+        <div class="frame-note">(0, 0) and (1000, −1000) · gap compressed</div>
+      </div>
+    </figure>
+
+    <p class="verification"><strong>Test coverage.</strong> <code>test_allocation_limit_fails_closed_and_recovers_dry</code> verifies three allocated cells after adding a remote tile to two adjacent tiles. The two-island readings require a manual check.</p>
+
+    <details class="implementation">
+      <summary>Implementation and tests (TOML)</summary>
+      <pre><code class="language-toml">[[scenarios]]
+requirement = "SURFACE-00010"
+title = "Keep distant floor islands sparse"
+implementation = [
+  "addons/tile_map_fluid/wet_field_layout.gd",
+  "addons/tile_map_fluid/wet_surface_coverage.gd",
+  "addons/tile_map_fluid/wet_grid_simulation.gd",
+]
+tests = [
+  "tests/test_wet_grid_simulation.gd",
+]</code></pre>
+    </details>
+  </article>
+</body>
+</html>
